@@ -17,9 +17,9 @@ const LOGO_BUCKET = "company-public";
 const MAX_LOGO = 5 * 1024 * 1024;
 
 const TYPES = [
-  { value: "supplier", label: "We supply produce" },
-  { value: "buyer", label: "We buy produce" },
-  { value: "both", label: "We do both" },
+  { value: "supplier", label: "We sell" },
+  { value: "buyer", label: "We buy" },
+  { value: "both", label: "We buy and sell" },
 ];
 
 const BANDS = [

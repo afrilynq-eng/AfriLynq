@@ -8,18 +8,18 @@ import { createCompany } from "@/app/(site)/account/company/new/actions";
 const TYPES = [
   {
     value: "supplier",
-    title: "I supply produce",
+    title: "I sell",
     body: "Farms, co-operatives, processors and exporters. You list what you can ship and answer enquiries from buyers.",
   },
   {
     value: "buyer",
-    title: "I buy produce",
+    title: "I buy",
     body: "Retailers, importers, manufacturers and wholesalers. You send a specification and compare the quotations that come back.",
   },
   {
     value: "both",
-    title: "I do both",
-    body: "You supply and you source. One company, both sides of the trade.",
+    title: "I buy and sell",
+    body: "You sell and you buy. One company, both sides of the trade.",
   },
 ] as const;
 

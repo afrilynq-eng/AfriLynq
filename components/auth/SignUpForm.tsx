@@ -48,8 +48,8 @@ const ROLES: { id: Role; title: string; body: string; icon: string }[] = [
   },
   {
     id: "both",
-    title: "Supplier and retailer",
-    body: "Sell your own produce and source from others.",
+    title: "Buying and selling",
+    body: "Sell your own produce and buy from others.",
     icon: "swap",
   },
 ];

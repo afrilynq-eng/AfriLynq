@@ -46,7 +46,7 @@ const NAV = [
     heading: "Logistics",
     items: [
       { href: "/admin/shipments", label: "Shipments", icon: "truck" },
-      { href: "/admin/carriers", label: "Carriers", icon: "route" },
+      { href: "/admin/carriers", label: "Delivery agents", icon: "route" },
     ],
   },
   {

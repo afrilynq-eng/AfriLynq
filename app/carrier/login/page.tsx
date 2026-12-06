@@ -17,7 +17,7 @@ export default async function CarrierLoginPage() {
             Afri<span className="text-gold">Lynq</span>
           </div>
           <div className="mt-3 inline-block rounded-md bg-gold px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#04281a]">
-            Carrier portal
+            Delivery agent portal
           </div>
         </div>
 
@@ -31,7 +31,7 @@ export default async function CarrierLoginPage() {
         </div>
 
         <p className="mt-6 text-center text-[12px] leading-relaxed text-stone">
-          This page is for carriers only. Buyers and suppliers sign in from the
+          This page is for delivery agents only. Buyers and suppliers sign in from the
           main site.
         </p>
       </div>

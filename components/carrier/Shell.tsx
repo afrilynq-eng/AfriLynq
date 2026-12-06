@@ -28,7 +28,7 @@ export default function CarrierShell({
           Afri<span className="text-gold">Lynq</span>
         </Link>
         <span className="rounded-md bg-gold px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#04281a]">
-          Carrier portal
+          Delivery agent portal
         </span>
         <div className="ml-auto hidden text-right text-[13px] text-white/75 sm:block">
           <div>

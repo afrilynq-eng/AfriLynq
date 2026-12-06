@@ -46,7 +46,7 @@ const NOTICE: Record<string, { text: string; tone: string }> = {
     tone: "border-gold/30 bg-gold/10 text-gold",
   },
   nocarrier: {
-    text: "Choose a carrier.",
+    text: "Choose a delivery agent.",
     tone: "border-[#C2453F]/30 bg-[#C2453F]/10 text-[#E58B85]",
   },
   badstep: {
@@ -248,7 +248,7 @@ export default async function AdminShipmentsPage({
                   action={bookShipment.bind(null, o.id)}
                   className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
                 >
-                  <Field label="Carrier">
+                  <Field label="Delivery agent">
                     <select name="carrier_id" required className={inputClass}>
                       <option value="">Choose</option>
                       {carriers.map((c) => {
@@ -326,7 +326,7 @@ export default async function AdminShipmentsPage({
                           )}
                         </p>
                         <p className="mt-0.5 text-xs text-white/45">
-                          {carrier?.name ?? "No carrier"}
+                          {carrier?.name ?? "No delivery agent"}
                           {s.tracking_reference ? ` · ${s.tracking_reference}` : ""}
                           {s.origin_country_code && s.destination_country_code
                             ? ` · ${s.origin_country_code} to ${s.destination_country_code}`
@@ -415,7 +415,7 @@ export default async function AdminShipmentsPage({
                 <tr>
                   <Th>Reference</Th>
                   <Th>Order</Th>
-                  <Th>Carrier</Th>
+                  <Th>Delivery agent</Th>
                   <Th>Route</Th>
                   <Th>Status</Th>
                 </tr>

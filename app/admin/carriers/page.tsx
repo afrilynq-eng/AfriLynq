@@ -36,11 +36,11 @@ const NOTICE: Record<string, { text: string; tone: string }> = {
   },
   updated: { text: "Updated.", tone: "border-[#2FA36B]/30 bg-[#2FA36B]/10 text-[#4CC98D]" },
   duplicate: {
-    text: "A carrier with that short name already exists. Give this one a different one.",
+    text: "A delivery agent with that short name already exists. Give this one a different one.",
     tone: "border-gold/30 bg-gold/10 text-gold",
   },
   noname: {
-    text: "A carrier needs a name.",
+    text: "A delivery agent needs a name.",
     tone: "border-[#C2453F]/30 bg-[#C2453F]/10 text-[#E58B85]",
   },
   error: {
@@ -90,7 +90,7 @@ export default async function AdminCarriersPage({
   const notice = done ? NOTICE[done] : null;
 
   return (
-    <AdminShell admin={admin} title="Carriers" subtitle="Who moves the goods, and how they tell us">
+    <AdminShell admin={admin} title="Delivery agents" subtitle="Who moves the goods, and how they tell us">
       {notice && (
         <p className={`mb-6 rounded-xl border px-4 py-3 text-sm ${notice.tone}`}>{notice.text}</p>
       )}
@@ -102,7 +102,7 @@ export default async function AdminCarriersPage({
             href="/admin/carriers/logins"
             className="text-[12px] font-bold text-gold hover:underline"
           >
-            Carrier logins
+            Delivery agent logins
           </Link>
         }
       >
@@ -115,7 +115,7 @@ export default async function AdminCarriersPage({
           <TableWrap>
             <thead>
               <tr>
-                <Th>Carrier</Th>
+                <Th>Delivery agent</Th>
                 <Th>Lanes</Th>
                 <Th>How status reaches us</Th>
                 <Th>Contact</Th>
@@ -198,7 +198,7 @@ export default async function AdminCarriersPage({
       </Panel>
 
       <div className="mt-6">
-        <Panel title="Add a carrier">
+        <Panel title="Add a delivery agent">
           <form action={addCarrier} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <Field label="Name" hint="As they write it">
               <input name="name" required className={inputClass} placeholder="Sprint Africa" />

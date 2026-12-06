@@ -38,7 +38,7 @@ const NOTICE: Record<string, { text: string; tone: string }> = {
     tone: "border-[#2FA36B]/30 bg-[#2FA36B]/10 text-[#4CC98D]",
   },
   alreadylinked: {
-    text: "That person already acts for a carrier. One login works for one carrier, so use a different email address.",
+    text: "That person already acts for a delivery agent. One login works for one agent, so use a different email address.",
     tone: "border-gold/30 bg-gold/10 text-gold",
   },
   bademail: {
@@ -46,7 +46,7 @@ const NOTICE: Record<string, { text: string; tone: string }> = {
     tone: "border-[#C2453F]/30 bg-[#C2453F]/10 text-[#E58B85]",
   },
   nocarrier: {
-    text: "Choose which carrier this person works for.",
+    text: "Choose which delivery agent this person works for.",
     tone: "border-[#C2453F]/30 bg-[#C2453F]/10 text-[#E58B85]",
   },
   createfailed: {
@@ -54,7 +54,7 @@ const NOTICE: Record<string, { text: string; tone: string }> = {
     tone: "border-[#C2453F]/30 bg-[#C2453F]/10 text-[#E58B85]",
   },
   linkfailed: {
-    text: "The account exists but could not be linked to that carrier.",
+    text: "The account exists but could not be linked to that delivery agent.",
     tone: "border-[#C2453F]/30 bg-[#C2453F]/10 text-[#E58B85]",
   },
   resetfailed: {
@@ -120,8 +120,8 @@ export default async function CarrierLoginsPage({
   return (
     <AdminShell
       admin={admin}
-      title="Carrier logins"
-      subtitle="Who at each carrier can sign in to the portal"
+      title="Delivery agent logins"
+      subtitle="Who at each delivery agent can sign in to the portal"
     >
       {notice ? (
         <p className={`mb-6 rounded-xl border px-4 py-3 text-sm ${notice.tone}`}>

@@ -20,15 +20,15 @@ export const dynamic = "force-dynamic";
 
 const NOTICE: Record<string, { text: string; tone: string }> = {
   priceagreed: {
-    text: "Agreed. The price is now on the shipment and the carrier can move.",
+    text: "Agreed. The price is now on the shipment and the delivery agent can move.",
     tone: "border-[#2FA36B]/30 bg-[#2FA36B]/10 text-[#4CC98D]",
   },
   countersent: {
-    text: "Counter sent. It is with the carrier now.",
+    text: "Counter sent. It is with the delivery agent now.",
     tone: "border-[#2FA36B]/30 bg-[#2FA36B]/10 text-[#4CC98D]",
   },
   pricerejected: {
-    text: "Rejected. Nothing is agreed and the carrier can send another figure.",
+    text: "Rejected. Nothing is agreed and the delivery agent can send another figure.",
     tone: "border-gold/30 bg-gold/10 text-gold",
   },
   eventapproved: {
@@ -144,7 +144,7 @@ export default async function AdminFreightPage({
     <AdminShell
       admin={admin}
       title="Freight"
-      subtitle="Prices to settle, and carrier updates waiting to reach the buyer."
+      subtitle="Prices to settle, and delivery agent updates waiting to reach the buyer."
     >
       {notice ? (
         <p className={`mb-6 rounded-lg border px-4 py-3 text-sm ${notice.tone}`}>
@@ -169,7 +169,7 @@ export default async function AdminFreightPage({
         ) : (
           <ul className="divide-y divide-white/[0.055]">
             {prices.map((p) => {
-              const carrier = one(p.carriers)?.name ?? "Unknown carrier";
+              const carrier = one(p.carriers)?.name ?? "Unknown delivery agent";
               const ref = one(p.shipments)?.reference ?? p.shipment_id.slice(0, 8);
               const respond = respondToPrice.bind(null, p.id);
               return (

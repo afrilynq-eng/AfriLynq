@@ -10,7 +10,7 @@ import type { Metadata } from "next";
  * an unlinked page genuinely does leak.
  */
 export const metadata: Metadata = {
-  title: "Carrier portal",
+  title: "Delivery agent portal",
   robots: { index: false, follow: false, nocache: true },
 };
 
