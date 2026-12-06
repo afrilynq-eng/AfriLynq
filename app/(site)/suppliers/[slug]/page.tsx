@@ -6,6 +6,8 @@ import { publicSupplier, catalogueLabels } from "@/lib/catalogue";
 import { COUNTRIES } from "@/lib/countries";
 import { currentUser } from "@/lib/supabase-server";
 import ListingCard from "@/components/catalogue/ListingCard";
+import SaveSupplierButton from "@/components/SaveSupplierButton";
+import { isSaved } from "@/lib/saved";
 
 export const dynamic = "force-dynamic";
 
@@ -59,6 +61,11 @@ export default async function SupplierPage({
   ]);
 
   if (!company) notFound();
+
+  // Needs the company id, so it cannot join the Promise.all above. Returns
+  // false for a signed out visitor rather than hiding the button: somebody
+  // who never sees the feature never finds out it is there.
+  const alreadySaved = await isSaved(company.id).catch(() => false);
 
   const categoryName = new Map(labels.categories.map((c) => [c.id, c.name]));
   const unitName = new Map(labels.units.map((u) => [u.code, u.name.toLowerCase()]));
@@ -119,6 +126,11 @@ export default async function SupplierPage({
                 <span className="rounded-full bg-forest/10 px-3 py-1 text-[0.68rem] font-semibold tracking-wide text-forest uppercase">
                   Verified
                 </span>
+                <SaveSupplierButton
+                  companyId={company.id}
+                  saved={alreadySaved}
+                  returnTo={`/suppliers/${slug}`}
+                />
               </div>
 
               {company.name !== company.legalName && (

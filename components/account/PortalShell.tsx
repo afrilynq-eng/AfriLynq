@@ -137,7 +137,10 @@ const BUYER_LINKS: Entry[] = [
   // These three asked for a company until stage3-06 made that untrue.
   { href: "/account/requests", label: "My requests", icon: "doc", needsCompany: false },
   { href: "/account/quotations", label: "Quotations", icon: "inbox", needsCompany: false },
-  { href: "/account/saved", label: "Saved suppliers", icon: "bookmark", needsCompany: true, soon: true },
+  // No company needed. A retailer can browse, enquire and be quoted as
+  // themselves, so gating the lightest action on this list behind the
+  // heaviest requirement would be backwards.
+  { href: "/account/saved", label: "Saved suppliers", icon: "bookmark", needsCompany: false },
   { href: "/account/messages", label: "Messages", icon: "chat", needsCompany: false },
   // Live as of Stage 4, and no longer asking for a company. A retailer who
   // buys without one has orders exactly as a company buyer does, which is
@@ -326,7 +329,7 @@ export default function PortalShell({
                   : pathname.startsWith(link.href);
 
               // Nothing to profile or upload against until a company exists,
-              // and three of these are designed but not built yet. Both are
+              // and some of these are designed but not built yet. Both are
               // shown and explained rather than hidden, so the sidebar does
               // not change shape underneath people as they go.
               const locked = (link.needsCompany && !hasCompany) || link.soon;

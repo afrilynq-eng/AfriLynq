@@ -3,6 +3,8 @@ import Link from "next/link";
 import Image from "next/image";
 import { publicSuppliers } from "@/lib/catalogue";
 import { COUNTRIES } from "@/lib/countries";
+import { savedIds } from "@/lib/saved";
+import SaveSupplierButton from "@/components/SaveSupplierButton";
 
 export const dynamic = "force-dynamic";
 
@@ -37,6 +39,19 @@ export default async function SuppliersPage({
     unavailable = true;
     console.error("[suppliers] could not load suppliers:", err);
   }
+
+  // Which of these are already on the reader's shortlist. One query for the
+  // whole page rather than one per card, and an empty set for a signed out
+  // visitor, so every button simply draws as unsaved.
+  const savedSet = await savedIds(suppliers.map((s) => s.id)).catch(
+    () => new Set<string>()
+  );
+
+  // Where the save button sends them back to, filters and all.
+  const params = new URLSearchParams();
+  if (q) params.set("q", q);
+  if (country) params.set("country", country);
+  const returnTo = `/suppliers${params.size > 0 ? `?${params}` : ""}`;
 
   const countryName = new Map(COUNTRIES.map((c) => [c.code, c.name]));
 
@@ -195,15 +210,22 @@ export default async function SuppliersPage({
                     </p>
                   )}
 
-                  <div className="mt-4 flex items-center justify-between border-t border-sand pt-3.5 text-sm">
+                  <div className="mt-4 flex items-center justify-between gap-2 border-t border-sand pt-3.5 text-sm">
                     <span className="text-ink-soft">
                       {s.listingCount === 0
                         ? "No listings yet"
                         : `${s.listingCount} listing${s.listingCount === 1 ? "" : "s"}`}
                     </span>
-                    <span className="rounded-full bg-forest/10 px-2.5 py-1 text-[0.68rem] font-semibold tracking-wide text-forest uppercase">
-                      Verified
-                    </span>
+                    <div className="flex shrink-0 items-center gap-2">
+                      <SaveSupplierButton
+                        companyId={s.id}
+                        saved={savedSet.has(s.id)}
+                        returnTo={returnTo}
+                      />
+                      <span className="rounded-full bg-forest/10 px-2.5 py-1 text-[0.68rem] font-semibold tracking-wide text-forest uppercase">
+                        Verified
+                      </span>
+                    </div>
                   </div>
                 </article>
               ))}
