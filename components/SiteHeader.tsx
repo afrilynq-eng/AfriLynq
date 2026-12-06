@@ -79,6 +79,11 @@ const AUDIENCES: NavMenuItem[] = [
     label: "Shoppers",
     hint: "Buy smaller quantities from a retailer near you",
   },
+  {
+    href: "/delivery-agents/join",
+    label: "Logistics companies",
+    hint: "Carry for our buyers. Insurance and licences checked",
+  },
 ];
 
 

@@ -28,6 +28,7 @@ const MARKETPLACE = [
   { href: "/products", label: "What We Source" },
   { href: "/categories", label: "Product Categories" },
   { href: "/suppliers", label: "Supplier Directory" },
+  { href: "/delivery-agents", label: "Delivery Agents" },
   { href: "/for-farmers", label: "For Farmers" },
   { href: "/for-retailers", label: "For Retailers" },
   { href: "/for-shoppers", label: "For Shoppers" },

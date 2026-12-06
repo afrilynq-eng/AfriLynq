@@ -39,6 +39,20 @@ const COPY: Record<
 };
 
 /**
+ * Where a signed in visitor is sent next.
+ *
+ * Anything that is not a plain path on this site becomes /account. A value
+ * starting "//" or "https://" would take them off AfriLynq entirely, and a
+ * sign-in page that forwards wherever its query string says is exactly the
+ * ingredient a phishing link needs: our domain, our form, somebody else's
+ * destination.
+ */
+function safeNext(value: string): string {
+  if (!value.startsWith("/") || value.startsWith("//")) return "/account";
+  return value;
+}
+
+/**
  * Sign up and sign in.
  *
  * One component with a mode, matching how RegisterForm handles its three
@@ -52,11 +66,23 @@ const COPY: Record<
 export default function AuthForm({
   mode,
   initialError = "",
+  next = "/account",
 }: {
   mode: Mode;
   /** A failure that happened before this form rendered, such as an OAuth
    *  provider refusing or a confirmation link having expired. */
   initialError?: string;
+  /**
+   * Where to go once signed in. Defaults to the account area, which is right
+   * for somebody who came to the sign-in page by themselves. A visitor sent
+   * here mid-task, such as a logistics company part way through registering,
+   * gets put back where they were instead of being dropped somewhere that
+   * makes no sense to them.
+   *
+   * Only a path within this site is honoured. See safeNext below: an open
+   * redirect is how a convincing phishing link gets built.
+   */
+  next?: string;
 }) {
   const router = useRouter();
   const copy = COPY[mode];
@@ -119,7 +145,7 @@ export default function AuthForm({
       if (err) throw err;
 
       // refresh() so the server components pick up the new session cookie.
-      router.push("/account");
+      router.push(safeNext(next));
       router.refresh();
     } catch (err) {
       setState("idle");

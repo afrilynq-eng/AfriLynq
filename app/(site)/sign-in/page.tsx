@@ -16,17 +16,23 @@ export const metadata: Metadata = {
 export default async function SignInPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; next?: string }>;
 }) {
   // A failed social sign-in or an expired confirmation link lands
   // back here with a code. Without this the person is returned to a
   // blank form and left to guess what happened.
-  const { error } = await searchParams;
-  if (await currentUser()) redirect("/account");
+  //
+  // next carries somebody who was sent here mid-task back to where they
+  // were. AuthForm refuses anything that is not a path on this site, so a
+  // crafted link cannot turn our sign-in page into a redirect to somebody
+  // else's.
+  const { error, next } = await searchParams;
+  const target = next && next.startsWith("/") && !next.startsWith("//") ? next : "/account";
+  if (await currentUser()) redirect(target);
 
   return (
     <section className="mx-auto max-w-md px-6 py-16">
-      <AuthForm mode="sign-in" initialError={authErrorMessage(error)} />
+      <AuthForm mode="sign-in" initialError={authErrorMessage(error)} next={target} />
     </section>
   );
 }

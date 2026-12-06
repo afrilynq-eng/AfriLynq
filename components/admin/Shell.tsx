@@ -46,7 +46,12 @@ const NAV = [
     heading: "Logistics",
     items: [
       { href: "/admin/shipments", label: "Shipments", icon: "truck" },
-      { href: "/admin/carriers", label: "Delivery agents", icon: "route" },
+      // Two screens because they answer two questions. The approvals queue
+      // asks "who is waiting on me"; the registry asks "who do we work with
+      // and what are their lanes". Putting both behind one page meant the
+      // queue was buried under agents nobody needed to look at.
+      { href: "/admin/delivery-agents", label: "Agent approvals", icon: "shield" },
+      { href: "/admin/carriers", label: "Agent registry", icon: "route" },
     ],
   },
   {
@@ -206,7 +211,7 @@ export default async function AdminShell({
   // The two queues an administrator is actually on the hook for. A badge
   // means "this is waiting on you", so nothing else gets one.
   const svc = serviceClient();
-  const [{ count: waiting }, verifiedRes, activeRes, payoutsRes, { count: refundsOpen }, { count: disputesOpen }, { count: shipmentProblems }] =
+  const [{ count: waiting }, verifiedRes, activeRes, payoutsRes, { count: refundsOpen }, { count: disputesOpen }, { count: shipmentProblems }, { count: agentsWaiting }] =
     await Promise.all([
       svc
         .from("companies")
@@ -223,6 +228,12 @@ export default async function AdminShell({
       // Shipments that have hit a problem, which is the only logistics
       // state that genuinely needs somebody now.
       svc.from("shipments").select("id", { count: "exact", head: true }).eq("status", "exception"),
+      // Delivery agents that have sent their registration and are waiting on
+      // somebody here to look at it.
+      svc
+        .from("carriers")
+        .select("id", { count: "exact", head: true })
+        .eq("verification", "submitted"),
     ]);
 
   // A listing goes public only once its company is verified, so an active
@@ -268,6 +279,7 @@ export default async function AdminShell({
     "/admin/refunds": refundsOpen ?? 0,
     "/admin/disputes": disputesOpen ?? 0,
     "/admin/shipments": shipmentProblems ?? 0,
+    "/admin/delivery-agents": agentsWaiting ?? 0,
   };
 
   const today = new Date().toLocaleDateString("en-GB", {

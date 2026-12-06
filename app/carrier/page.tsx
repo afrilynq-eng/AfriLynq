@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { currentCarrier, carrierJobs, type CarrierJob } from "@/lib/carrier";
+import { currentAgent } from "@/lib/delivery-agents";
 import CarrierShell, { Card, money } from "@/components/carrier/Shell";
 import { SHIPMENT_STATUS } from "@/lib/shipments";
 
@@ -48,7 +49,16 @@ function toneFor(job: CarrierJob): "gold" | "blue" | "ok" | "hold" {
 
 export default async function CarrierJobsPage() {
   const account = await currentCarrier();
-  if (!account) redirect("/carrier/login");
+
+  // currentCarrier() requires the agent to be active, which is right for a
+  // job list. But an agent part way through registering, or one we have
+  // suspended, is a signed in person with somewhere to be rather than a
+  // stranger: send them to their registration instead of to a login form
+  // they have already passed.
+  if (!account) {
+    const registration = await currentAgent();
+    redirect(registration ? "/carrier/registration" : "/carrier/login");
+  }
 
   const jobs = await carrierJobs();
   const toPrice = jobs.filter((j) => j.awaiting_price);

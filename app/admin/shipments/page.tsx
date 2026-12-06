@@ -92,9 +92,17 @@ export default async function AdminShipmentsPage({
   const { done } = await searchParams;
   const svc = serviceClient();
 
-  const [shipmentsRes, carriersRes, needingRes] = await Promise.all([
+  const [shipmentsRes, carriersRes, depotsRes, needingRes] = await Promise.all([
     svc.from("shipments").select("*").order("booked_at", { ascending: false }).limit(200),
     svc.from("carriers").select("*").eq("active", true).order("name"),
+    // Depots, so the picker can put an agent with a yard in the supplier's
+    // country at the top. True distance ordering needs a coordinate on the
+    // order, which we do not collect yet; country is the resolution the data
+    // actually supports and claiming more than that would be a guess.
+    svc
+      .from("carrier_depots")
+      .select("carrier_id, city, country_code")
+      .eq("active", true),
     // Paid orders with nothing moving against them. The whole reason this
     // page has a second half.
     svc
@@ -109,14 +117,54 @@ export default async function AdminShipmentsPage({
   ]);
 
   const shipments = (shipmentsRes.data ?? []) as unknown as Shipment[];
-  const carriers = (carriersRes.data ?? []) as unknown as {
+  const allCarriers = (carriersRes.data ?? []) as unknown as {
     id: string;
     name: string;
     slug: string;
     integration: string;
     origin_countries: string[] | null;
     destination_countries: string[] | null;
+    verification: string | null;
+    insurance_expires_on: string | null;
   }[];
+
+  /**
+   * Who may actually be given a job.
+   *
+   * active alone is not enough. A verified agent whose policy expired on
+   * Tuesday is still active: nothing sets that column when a date passes,
+   * and nothing should, because the agent has done nothing wrong and will
+   * renew. They are already out of the public directory, which is derived
+   * rather than stored. Leaving them in this dropdown would mean the one
+   * place it matters most is the one place the expiry does not bite.
+   *
+   * verification is null on no row and defaults to verified on every agent
+   * an admin typed in, so this changes nothing for the ones already here.
+   */
+  const today = new Date().toISOString().slice(0, 10);
+  const bookable = allCarriers.filter(
+    (c) =>
+      (c.verification ?? "verified") === "verified" &&
+      (c.insurance_expires_on == null || c.insurance_expires_on >= today)
+  );
+  const heldBack = allCarriers.length - bookable.length;
+
+  // carrierById keeps every agent, booked or not: a shipment already
+  // running with an agent whose cover has since lapsed still has to show
+  // their name rather than "No delivery agent".
+  const carriers = bookable;
+
+  const depotRows = (depotsRes.data ?? []) as unknown as {
+    carrier_id: string;
+    city: string | null;
+    country_code: string | null;
+  }[];
+  const depotsByCarrier = new Map<string, { city: string | null; country: string | null }[]>();
+  for (const d of depotRows) {
+    const list = depotsByCarrier.get(d.carrier_id) ?? [];
+    list.push({ city: d.city, country: d.country_code });
+    depotsByCarrier.set(d.carrier_id, list);
+  }
   const candidateOrders = (needingRes.data ?? []) as unknown as {
     id: string;
     reference: string;
@@ -129,7 +177,7 @@ export default async function AdminShipmentsPage({
     created_at: string;
   }[];
 
-  const carrierById = new Map(carriers.map((c) => [c.id, c] as const));
+  const carrierById = new Map(allCarriers.map((c) => [c.id, c] as const));
 
   // Orders already covered by an open shipment are not waiting for one.
   const covered = new Set(
@@ -203,6 +251,16 @@ export default async function AdminShipmentsPage({
         <p className={`mb-6 rounded-xl border px-4 py-3 text-sm ${notice.tone}`}>{notice.text}</p>
       )}
 
+      {heldBack > 0 && (
+        <p className="mb-5 rounded-lg border border-gold/30 bg-gold/10 px-4 py-3 text-sm text-gold">
+          {heldBack} agent{heldBack === 1 ? " is" : "s are"} not offered below:
+          either still being checked, or the insurance on file has expired.{" "}
+          <Link href="/admin/delivery-agents" className="underline">
+            See which
+          </Link>
+        </p>
+      )}
+
       {carriers.length === 0 && (
         <p className="mb-6 rounded-lg border-l-2 border-gold bg-white/[0.04] px-4 py-3 text-sm text-white/75">
           No carriers yet, so nothing can be booked.{" "}
@@ -251,15 +309,34 @@ export default async function AdminShipmentsPage({
                   <Field label="Delivery agent">
                     <select name="carrier_id" required className={inputClass}>
                       <option value="">Choose</option>
-                      {carriers.map((c) => {
-                        const fits = carrierCovers(c, null, o.delivery_country_code);
-                        return (
-                          <option key={c.id} value={c.id}>
-                            {c.name}
-                            {fits ? "" : " (outside their usual lanes)"}
-                          </option>
-                        );
-                      })}
+                      {carriers
+                        .slice()
+                        .sort((a, b) => {
+                          // Agents that run this lane first, then the rest.
+                          // Not a rule, a reading order: an admin who wants
+                          // somebody outside their usual lanes can still
+                          // pick them, they just are not the first name.
+                          const fit = (c: typeof a) =>
+                            carrierCovers(c, null, o.delivery_country_code) ? 0 : 1;
+                          const diff = fit(a) - fit(b);
+                          return diff !== 0 ? diff : a.name.localeCompare(b.name);
+                        })
+                        .map((c) => {
+                          const fits = carrierCovers(c, null, o.delivery_country_code);
+                          const depots = depotsByCarrier.get(c.id) ?? [];
+                          const where = depots
+                            .map((d) => d.city)
+                            .filter(Boolean)
+                            .slice(0, 2)
+                            .join(", ");
+                          return (
+                            <option key={c.id} value={c.id}>
+                              {c.name}
+                              {where ? ` . ${where}` : ""}
+                              {fits ? "" : " (outside their usual lanes)"}
+                            </option>
+                          );
+                        })}
                     </select>
                   </Field>
                   <Field label="Tracking reference">

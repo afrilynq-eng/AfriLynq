@@ -54,5 +54,10 @@ export const config = {
     "/account/:path*",
     "/dashboard/:path*",
     "/carrier/:path*",
+    // The directory itself is public, but /delivery-agents/join reads the
+    // session to decide whether to show the form or the sign-in buttons. A
+    // stale token there would tell a signed in logistics company to create
+    // the account they already have.
+    "/delivery-agents/:path*",
   ],
 };
