@@ -118,7 +118,7 @@ const SUPPLIER_LINKS: Entry[] = [
   // Needs a company because the payout account belongs to the business, not
   // to the person. A shopper has no company and nothing to be paid for.
   { href: "/account/payouts", label: "Getting paid", icon: "wallet", needsCompany: true },
-  { href: "/account/performance", label: "Performance", icon: "chart", needsCompany: true, soon: true },
+  { href: "/account/performance", label: "Performance", icon: "chart", needsCompany: true },
   { href: "/account/documents", label: "Documents and verification", icon: "doc", needsCompany: true },
   { href: "/account/promote", label: "Promote", icon: "bolt", needsCompany: true, soon: true },
   { href: "/account/settings", label: "Settings", icon: "sliders", needsCompany: false },

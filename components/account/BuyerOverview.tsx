@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { sessionClient, type MemberCompany } from "@/lib/supabase-server";
+import { savedCount } from "@/lib/saved";
 
 /**
  * A retailer's overview.
@@ -13,10 +14,9 @@ import { sessionClient, type MemberCompany } from "@/lib/supabase-server";
  * So this screen answers a buyer's three questions. What is still out with
  * suppliers, what has come back, and what should I be sourcing now.
  *
- * Two tiles from the designed board are deliberately missing. Saved
- * suppliers and unread messages have no tables behind them and are marked
- * "Soon" in the sidebar; a tile that reads zero forever is worse than no
- * tile. "Suppliers contacted" replaces them with something true.
+ * Saved suppliers now has a table behind it, so it has earned its tile.
+ * Unread messages still has not, which is why there are four here and not
+ * five: a tile that reads zero forever is worse than no tile.
  */
 
 const SEASONS: [string, string][] = [
@@ -137,6 +137,10 @@ export default async function BuyerOverview({
   const all = (mine.data ?? []) as { id: string; supplier_company_id: string }[];
   const suppliers = new Set(all.map((r) => r.supplier_company_id)).size;
 
+  // Their own shortlist. Keyed on the person rather than the company, so it
+  // is counted separately from everything above.
+  const saved = await savedCount().catch(() => 0);
+
   // Quotes that have actually been sent. A draft quotation is the
   // supplier still writing, and counting it would promise the buyer
   // something they cannot open.
@@ -180,6 +184,11 @@ export default async function BuyerOverview({
           label="Suppliers contacted"
           value={suppliers}
           note={suppliers === 0 ? "Start with the marketplace" : "Across your requests"}
+        />
+        <Stat
+          label="Saved suppliers"
+          value={saved}
+          note={saved === 0 ? "Press Save on a supplier's page" : "On your shortlist"}
         />
       </div>
 
