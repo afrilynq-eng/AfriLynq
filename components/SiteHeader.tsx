@@ -44,12 +44,26 @@ import LanguageSwitcher from "./LanguageSwitcher";
  * so the difference is readable, and each page opens by saying which it
  * is and linking to the other.
  *
- * What is left is five: the two things to look at, who it is for, how it
- * works, and who we are.
+ * What is left is six: the three things to look at, who it is for, how it
+ * works, and who we are. Delivery agents was briefly inside "Who it's
+ * for", addressed to logistics companies. It came out because the label
+ * was answering the wrong question: a buyer who wants to know who will be
+ * carrying their goods is not browsing by audience, and a haulier looking
+ * for work should not have to identify as a category before finding the
+ * page. The directory serves both, and the registration is one click
+ * inside it.
  */
-const NAV = [
+const BROWSE = [
   { href: "/marketplace", label: "Marketplace" },
   { href: "/products", label: "What we source" },
+  // Out of the "Who it's for" menu and onto the bar in its own right.
+  // It belongs with the other two: all three are directories anybody can
+  // open, and a buyer deciding whether to order wants to see who will be
+  // carrying the goods without first working out which audience they are.
+  { href: "/delivery-agents", label: "Delivery agents" },
+];
+
+const EXPLAINERS = [
   { href: "/#how-it-works", label: "How it works" },
   { href: "/about", label: "About" },
 ];
@@ -79,11 +93,6 @@ const AUDIENCES: NavMenuItem[] = [
     label: "Shoppers",
     hint: "Buy smaller quantities from a retailer near you",
   },
-  {
-    href: "/delivery-agents/join",
-    label: "Logistics companies",
-    hint: "Carry for our buyers. Insurance and licences checked",
-  },
 ];
 
 
@@ -99,9 +108,11 @@ export default function SiteHeader() {
           className="order-last flex w-full flex-wrap items-center gap-x-4 gap-y-2 border-t border-sand pt-3 text-[0.9rem] font-medium lg:order-none lg:w-auto lg:flex-nowrap lg:gap-x-3.5 lg:border-0 lg:pt-0 lg:text-[0.85rem]"
           aria-label="Main"
         >
-          {/* The two browsing destinations first, then who the site is
-              for, then the explainers. */}
-          {NAV.slice(0, 2).map((item) => (
+          {/* The three browsing destinations first, then who the site is
+              for, then the explainers. Two named lists rather than one
+              sliced in half: a slice index is a thing that goes wrong
+              silently the next time somebody adds a link. */}
+          {BROWSE.map((item) => (
             <Link
               key={item.label}
               href={item.href}
@@ -113,7 +124,7 @@ export default function SiteHeader() {
 
           <NavMenu title="Who it's for" items={AUDIENCES} />
 
-          {NAV.slice(2).map((item) => (
+          {EXPLAINERS.map((item) => (
             <Link
               key={item.label}
               href={item.href}
