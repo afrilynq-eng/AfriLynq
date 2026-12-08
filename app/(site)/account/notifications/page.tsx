@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { currentUser, sessionClient } from "@/lib/supabase-server";
 import { isEmailConfigured } from "@/lib/email";
 import { markAllRead } from "./actions";
+import NotificationSettings from "@/components/account/NotificationSettings";
 
 export const dynamic = "force-dynamic";
 
@@ -43,7 +44,21 @@ const TONE: Record<string, string> = {
   dispute_resolved: "bg-forest/10 text-forest",
 };
 
-export default async function NotificationsPage() {
+const SETTINGS_NOTICE: Record<string, string> = {
+  saved: "Saved. This takes effect on the next email.",
+  paused: "Email paused. Notifications keep arriving on this page.",
+  resumed: "Email started again.",
+  failed: "That did not save. It has been logged at our end.",
+};
+
+export default async function NotificationsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ settings?: string }>;
+}) {
+  const { settings } = await searchParams;
+  const notice = settings ? SETTINGS_NOTICE[settings] : undefined;
+
   const user = await currentUser();
   if (!user) redirect("/sign-in");
 
@@ -106,8 +121,25 @@ export default async function NotificationsPage() {
         </div>
       </div>
 
+      {notice && (
+        <p
+          className={
+            "rounded-lg border-l-4 px-5 py-4 text-sm text-ink " +
+            (settings === "failed"
+              ? "border-[#C2453F] bg-[#C2453F]/5"
+              : "border-forest bg-forest/5")
+          }
+        >
+          {notice}
+        </p>
+      )}
+
+      <NotificationSettings />
+
       {/* Said once, here, rather than left for somebody to discover: with
-          no provider configured these are recorded but never posted. */}
+          no provider configured these are recorded but never posted. The
+          settings panel above says the same thing in its own terms, so this
+          only appears when there is actually a list to explain. */}
       {!isEmailConfigured() && notifications.length > 0 && (
         <p className="rounded-lg border-l-2 border-gold bg-gold/5 px-5 py-4 text-sm text-ink-soft">
           Email is not switched on yet, so these appear here but are not sent to your

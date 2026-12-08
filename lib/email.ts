@@ -102,7 +102,8 @@ function plainText(email: Email): string {
     "",
     "AfriLynq",
     "Trade between UK buyers and African producers.",
-    "You are receiving this because of activity on your AfriLynq account."
+    "You are receiving this because of activity on your AfriLynq account.",
+    `Choose which emails you get: ${siteUrl("/account/notifications")}`
   );
   return parts.join("\n\n");
 }
@@ -157,7 +158,9 @@ function html(email: Email): string {
     <tr><td style="padding:28px 32px 28px">
       <p style="margin:0;border-top:1px solid #E6DFD2;padding-top:18px;
                 font-size:12px;line-height:1.6;color:#7A7368">
-        You are receiving this because of activity on your AfriLynq account.<br>
+        You are receiving this because of activity on your AfriLynq account.
+        <a href="${escapeHtml(siteUrl("/account/notifications"))}"
+           style="color:#1E5C3A">Choose which emails you get</a>.<br>
         Trade between UK buyers and African producers.
       </p>
     </td></tr>

@@ -1,4 +1,5 @@
 import { serviceClient } from "@/lib/supabase";
+import { pushToUser } from "@/lib/push";
 import { sendEmail, siteUrl, isEmailConfigured } from "@/lib/email";
 
 /**
@@ -20,6 +21,14 @@ import { sendEmail, siteUrl, isEmailConfigured } from "@/lib/email";
  * dispute. A notification failing must never roll any of that back.
  */
 
+/**
+ * Every kind of notification.
+ *
+ * public.may_email() in 20261206130000 sorts these into the categories a
+ * person can switch off. A kind added here and not added there is still
+ * emailed, which is the right way round: a new notification silently
+ * reaching nobody is the failure nobody reports.
+ */
 export type NotificationKind =
   | "payment_received"
   | "order_paid"
@@ -29,7 +38,11 @@ export type NotificationKind =
   | "payout_approved"
   | "payout_paid"
   | "dispute_raised"
-  | "dispute_resolved";
+  | "dispute_resolved"
+  | "message_received"
+  | "enquiry_received"
+  | "quotation_received"
+  | "product_news";
 
 interface Notice {
   /** Who it is for. */
@@ -44,6 +57,12 @@ interface Notice {
   metadata?: Record<string, unknown>;
   /** false for anything not worth an inbox. Defaults to true. */
   email?: boolean;
+  /**
+   * Set false to record the notification without an alert on their device.
+   * Separate from `email`: the two channels are independent, and something
+   * worth an email is not always worth interrupting somebody for.
+   */
+  push?: boolean;
 }
 
 export async function notify(notice: Notice): Promise<void> {
@@ -69,7 +88,57 @@ export async function notify(notice: Notice): Promise<void> {
       return;
     }
 
+    // The alert on their phone or taskbar.
+    //
+    // Before the email block and not inside it, because the two are
+    // independent: email being unconfigured, or switched off for this one
+    // notice, says nothing about whether a push should go. Written the
+    // other way round, push would silently never fire while we are still
+    // waiting on an email provider, which is exactly where we are now.
+    //
+    // Awaited rather than left floating. On Vercel the function can be
+    // frozen the moment the response is sent, and an unawaited promise
+    // becomes a notification that sometimes arrives and sometimes does not.
+    if (notice.push !== false) {
+      await pushToUser(notice.userId, notice.kind, {
+        title: notice.title,
+        body: notice.body,
+        path: notice.linkPath ?? "/account/notifications",
+        // One alert per kind per company. A second shipment update replaces
+        // the first rather than stacking five deep on a lock screen.
+        tag: `${notice.kind}:${notice.companyId ?? notice.userId}`,
+      }).catch((err) => {
+        console.error("[notify] push failed for", notice.kind, err);
+      });
+    }
+
     if (notice.email === false || !isEmailConfigured()) return;
+
+    // Does this person want this kind of email?
+    //
+    // Asked here rather than at each call site on purpose. There is one
+    // route out to an inbox and this is it, so a new caller cannot forget
+    // to check and a preference cannot quietly stop applying to half the
+    // platform.
+    //
+    // Note where this sits: after the row has been written. The row is the
+    // record that somebody was told, and a preference must never be able to
+    // erase that. Turning email off means "stop writing to me", not "stop
+    // keeping track of what happened to my order".
+    //
+    // If the check itself fails we send. A preference lookup erroring is our
+    // problem, and the cost of getting it wrong in that direction is one
+    // email somebody did not want; the other direction loses a payout notice.
+    const { data: allowed, error: prefError } = await svc.rpc("may_email", {
+      p_user_id: notice.userId,
+      p_kind: notice.kind,
+    });
+
+    if (prefError) {
+      console.error("[notify] preference check failed, sending anyway:", prefError.message);
+    } else if (allowed === false) {
+      return;
+    }
 
     const { data: person } = await svc
       .from("profiles")
