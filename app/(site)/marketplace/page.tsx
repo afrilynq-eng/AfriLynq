@@ -3,6 +3,7 @@ import Link from "next/link";
 import { publicListings, catalogueLabels } from "@/lib/catalogue";
 import { COUNTRIES } from "@/lib/countries";
 import ListingCard from "@/components/catalogue/ListingCard";
+import FreshStrip from "@/components/catalogue/FreshStrip";
 
 export const dynamic = "force-dynamic";
 
@@ -157,6 +158,13 @@ export default async function MarketplacePage({
           </form>
         </div>
       </section>
+
+      {/* Paid placements, above the catalogue and labelled as paid. Only
+          shown on the unfiltered page: somebody searching for ginger wants
+          ginger, and four promoted listings they did not ask for between
+          them and the results is the behaviour that makes people stop
+          trusting a marketplace. */}
+      {!q && !category && !country && <FreshStrip />}
 
       <section className="mx-auto max-w-6xl px-6 py-12">
         {unavailable ? (

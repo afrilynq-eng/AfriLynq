@@ -51,6 +51,7 @@ const NAV = [
       // and what are their lanes". Putting both behind one page meant the
       // queue was buried under agents nobody needed to look at.
       { href: "/admin/delivery-agents", label: "Agent approvals", icon: "shield" },
+      { href: "/admin/promotions", label: "Promotions", icon: "megaphone" },
       { href: "/admin/carriers", label: "Agent registry", icon: "route" },
     ],
   },
@@ -78,6 +79,20 @@ function Icon({ name }: { name: string }) {
   const common = { fill: "none", stroke: "currentColor", strokeWidth: 1.6 };
   return (
     <svg viewBox="0 0 20 20" className="h-[18px] w-[18px] shrink-0" aria-hidden="true">
+      {/* Paid placement. A megaphone rather than a tag or a star: a tag
+          already means a category here, and a star reads as a rating,
+          which is the one thing promotions must not look like. */}
+      {name === "megaphone" && (
+        <>
+          <path
+            d="M4 8.5v3a1.5 1.5 0 0 0 1.5 1.5H7l6 3.5V5L7 8.5H5.5A1.5 1.5 0 0 0 4 10z"
+            {...common}
+            strokeLinejoin="round"
+          />
+          <path d="M15.5 8.2a3 3 0 0 1 0 3.6" {...common} strokeLinecap="round" />
+          <path d="M7 13v3.2" {...common} strokeLinecap="round" />
+        </>
+      )}
       {name === "grid" && (
         <>
           <rect x="2.5" y="2.5" width="6" height="6" rx="1.2" {...common} />

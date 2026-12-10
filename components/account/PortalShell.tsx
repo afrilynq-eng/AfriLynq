@@ -120,7 +120,7 @@ const SUPPLIER_LINKS: Entry[] = [
   { href: "/account/payouts", label: "Getting paid", icon: "wallet", needsCompany: true },
   { href: "/account/performance", label: "Performance", icon: "chart", needsCompany: true },
   { href: "/account/documents", label: "Documents and verification", icon: "doc", needsCompany: true },
-  { href: "/account/promote", label: "Promote", icon: "bolt", needsCompany: true, soon: true },
+  { href: "/account/promote", label: "Promote", icon: "bolt", needsCompany: true },
   { href: "/account/settings", label: "Settings", icon: "sliders", needsCompany: false },
 ];
 
