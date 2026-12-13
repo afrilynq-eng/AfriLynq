@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { currentUser, userCompanies, sessionClient } from "@/lib/supabase-server";
 import MessageComposer from "@/components/account/MessageComposer";
+import FlagMessage from "@/components/account/FlagMessage";
 import { sendMessage } from "../actions";
 
 export const dynamic = "force-dynamic";
@@ -54,11 +55,12 @@ export default async function ThreadPage({
   if (!thread) notFound();
 
   const [{ data: msgs }, { data: parties }, { data: quotes }] = await Promise.all([
-    supabase
-      .from("messages")
-      .select("id, body, sender_company_id, sender_id, created_at")
-      .eq("thread_id", thread.id)
-      .order("created_at"),
+    // Through thread_messages, not a direct select on public.messages.
+    // The function applies moderation: a withheld message comes back with
+    // its body replaced for the party it was sent to, and intact for the
+    // person who wrote it. Reading the table directly would show it in
+    // full to everybody and quietly undo the decision.
+    supabase.rpc("thread_messages", { p_thread_id: thread.id }),
     supabase
       .from("companies")
       .select("id, legal_name, trading_name")
@@ -110,6 +112,8 @@ export default async function ThreadPage({
     sender_company_id: string | null;
     sender_id: string;
     created_at: string;
+    withheld: boolean;
+    mine: boolean;
   }[];
 
   const relatedQuotes = (quotes ?? []) as unknown as {
@@ -181,9 +185,28 @@ export default async function ThreadPage({
                     (m.sender_id === user.id ? "You" : "A shopper")}{" "}
                   · {when(m.created_at)}
                 </p>
-                <p className="mt-1.5 leading-relaxed whitespace-pre-wrap text-ink">
+                <p
+                  className={
+                    "mt-1.5 leading-relaxed whitespace-pre-wrap " +
+                    (m.withheld && !isMine ? "text-stone italic" : "text-ink")
+                  }
+                >
                   {m.body}
                 </p>
+
+                {m.withheld && isMine && (
+                  <p className="mt-2 rounded border-l-2 border-gold bg-gold/8 px-3 py-2 text-[0.75rem] leading-relaxed text-ink">
+                    We withheld this message, so the other party cannot see
+                    it. You can still read what you wrote.
+                  </p>
+                )}
+
+                {/* Only on the other side's messages. Reporting your own
+                    would be odd, and the server would refuse to act on it
+                    usefully anyway. */}
+                {!isMine && (
+                  <FlagMessage threadId={thread.id} messageId={m.id} />
+                )}
               </article>
             );
           })

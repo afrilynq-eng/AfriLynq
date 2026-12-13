@@ -16,12 +16,16 @@ export const metadata: Metadata = {
 export default async function VerifyPage({
   searchParams,
 }: {
-  searchParams: Promise<{ email?: string }>;
+  searchParams: Promise<{ email?: string; next?: string }>;
 }) {
   // Already confirmed and signed in: there is nothing to verify.
-  if (await currentUser()) redirect("/account");
+  const { email, next } = await searchParams;
+  const onward = next && next.startsWith("/") && !next.startsWith("//") ? next : "/account";
 
-  const { email } = await searchParams;
+  // Already confirmed and signed in: there is nothing to verify, but if
+  // they were on their way somewhere, take them there.
+  if (await currentUser()) redirect(onward);
+
   const address = (email ?? "").trim();
 
   return (
@@ -30,7 +34,7 @@ export default async function VerifyPage({
 
       <div className="mt-10">
         {address ? (
-          <OtpForm email={address} />
+          <OtpForm email={address} next={next} />
         ) : (
           /**
            * Someone opened /verify directly, or the address was stripped

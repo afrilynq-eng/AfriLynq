@@ -158,7 +158,7 @@ export default async function JoinPage({
                 price jobs.
               </p>
               <div className="mt-6 flex flex-wrap gap-3">
-                <Link href="/sign-up" className="btn-lift btn-primary">
+                <Link href="/sign-up?as=agent" className="btn-lift btn-primary">
                   Create an account
                 </Link>
                 <Link
@@ -169,8 +169,9 @@ export default async function JoinPage({
                 </Link>
               </div>
               <p className="mt-4 text-sm text-stone">
-                Once your email is confirmed, come back to this page to
-                register your company.
+                Choose Delivery agent on the next screen. Once your email is
+                confirmed we bring you straight back here to register your
+                company.
               </p>
             </>
           ) : (

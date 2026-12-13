@@ -3,6 +3,8 @@ import Link from "next/link";
 import OverviewExtras from "@/components/account/OverviewExtras";
 import ShopperOverview from "@/components/account/ShopperOverview";
 import BuyerOverview from "@/components/account/BuyerOverview";
+import { currentAgent } from "@/lib/delivery-agents";
+import { redirect } from "next/navigation";
 import { userCompanies, currentUser, greetingName } from "@/lib/supabase-server";
 
 export const dynamic = "force-dynamic";
@@ -40,6 +42,15 @@ export default async function AccountPage() {
         interests={user.interest_slugs ?? []}
       />
     );
+  }
+
+  // A delivery agent has no trading company and never will. The setup
+  // prompt below would ask them to become a supplier, which is the wrong
+  // half of the product: their registration lives in the agent portal.
+  // Without this they signed up, landed here, and had nowhere to go.
+  if (companies.length === 0 && user?.account_type === "carrier") {
+    const agent = await currentAgent().catch(() => null);
+    redirect(agent ? "/carrier/registration" : "/delivery-agents/join");
   }
 
   if (companies.length === 0) {

@@ -25,7 +25,7 @@ import PasswordField, { passwordProblems } from "./PasswordField";
  * directory queue.
  */
 
-type Role = "supplier" | "buyer" | "shopper" | "both";
+type Role = "supplier" | "buyer" | "shopper" | "both" | "carrier";
 
 const ROLES: { id: Role; title: string; body: string; icon: string }[] = [
   {
@@ -51,6 +51,15 @@ const ROLES: { id: Role; title: string; body: string; icon: string }[] = [
     title: "Buying and selling",
     body: "Sell your own produce and buy from others.",
     icon: "swap",
+  },
+  // A logistics company is not buying or selling anything on AfriLynq, so
+  // none of the four above describe them. Without this they picked one at
+  // random and landed in a trader dashboard, which is what sent them away.
+  {
+    id: "carrier",
+    title: "Delivery agent",
+    body: "A logistics company carrying goods for our buyers.",
+    icon: "truck",
   },
 ];
 
@@ -82,6 +91,14 @@ function Icon({ name }: { name: string }) {
           <path d="M4 8.5h13l-3-3M20 15.5H7l3 3" {...s} strokeLinecap="round" strokeLinejoin="round" />
         </>
       )}
+      {name === "truck" && (
+        <>
+          <path d="M2.5 6.5h11v10h-11z" {...s} strokeLinejoin="round" />
+          <path d="M13.5 10h4l4 3.2v3.3h-8z" {...s} strokeLinejoin="round" />
+          <circle cx="7" cy="18" r="1.8" {...s} />
+          <circle cx="17" cy="18" r="1.8" {...s} />
+        </>
+      )}
     </svg>
   );
 }
@@ -92,10 +109,21 @@ const field =
   "mt-2 w-full rounded-lg border border-sand-deep bg-paper px-4 py-3 text-ink outline-none transition-shadow focus:border-gold focus:ring-2 focus:ring-gold/30";
 const hint = "mt-1.5 block text-xs text-stone";
 
-export default function SignUpForm({ initialError = "" }: { initialError?: string }) {
+export default function SignUpForm({
+  initialError = "",
+  initialRole = "supplier",
+}: {
+  initialError?: string;
+  /**
+   * Preselected when we already know who they are, which is the case for
+   * anyone arriving from the delivery agent pages. They can still change
+   * it: this is a starting point, not a lock.
+   */
+  initialRole?: Role;
+}) {
   const router = useRouter();
 
-  const [role, setRole] = useState<Role>("supplier");
+  const [role, setRole] = useState<Role>(initialRole);
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [terms, setTerms] = useState(false);
@@ -160,7 +188,10 @@ export default function SignUpForm({ initialError = "" }: { initialError?: strin
       return;
     }
 
-    router.push(`/verify?email=${encodeURIComponent(email)}`);
+    // A delivery agent is sent on to their registration rather than to
+    // the trader dashboard, which has nothing on it for them.
+    const after = role === "carrier" ? "&next=/delivery-agents/join" : "";
+    router.push(`/verify?email=${encodeURIComponent(email)}${after}`);
   }
 
   return (

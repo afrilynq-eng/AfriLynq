@@ -46,7 +46,14 @@ function mask(email: string): string {
   return `${head}${"•".repeat(Math.max(3, name.length - head.length))}${email.slice(at)}`;
 }
 
-export default function OtpForm({ email }: { email: string }) {
+export default function OtpForm({
+  email,
+  next,
+}: {
+  email: string;
+  /** Where to land once the code is accepted. Defaults to the account area. */
+  next?: string;
+}) {
   const router = useRouter();
 
   const [digits, setDigits] = useState<string[]>(Array(DIGITS).fill(""));
@@ -157,8 +164,15 @@ export default function OtpForm({ email }: { email: string }) {
     }
 
     // verifyOtp signs them in, so the server has to be asked again before
-    // /account will see the session.
-    router.push("/account");
+    // the destination will see the session.
+    //
+    // next carries a delivery agent on to their registration instead of a
+    // trader dashboard. Only a path on this site is honoured: a verify
+    // page that forwards wherever its query string says is the ingredient
+    // a phishing link needs.
+    const target =
+      next && next.startsWith("/") && !next.startsWith("//") ? next : "/account";
+    router.push(target);
     router.refresh();
   }
 

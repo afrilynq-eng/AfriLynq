@@ -43,12 +43,14 @@ const ROLE_CHIP: Record<string, string> = {
   buyer: "bg-[#2FA36B]/20 text-[#4CC98D]",
   shopper: "bg-[#3B82F6]/20 text-[#7CADFA]",
   both: "bg-[#A78BFA]/20 text-[#C4B1FC]",
+  carrier: "bg-[#F59E0B]/20 text-[#FBBF24]",
 };
 const ROLE_LABEL: Record<string, string> = {
   supplier: "Supplier",
   buyer: "Retailer",
   shopper: "Shopper",
   both: "Both",
+  carrier: "Delivery agent",
 };
 
 const TABS = [
@@ -57,6 +59,7 @@ const TABS = [
   { value: "buyer", label: "Retailers" },
   { value: "shopper", label: "Shoppers" },
   { value: "both", label: "Both" },
+  { value: "carrier", label: "Delivery agents" },
   { value: "unconfirmed", label: "Email not confirmed" },
 ];
 

@@ -40,12 +40,12 @@ const WHY = [
 export default async function SignUpPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; as?: string }>;
 }) {
   // A failed social sign-in or an expired confirmation link lands back
   // here with a code. Without this the person is returned to a blank form
   // and left to guess what happened.
-  const { error } = await searchParams;
+  const { error, as } = await searchParams;
 
   // Somebody already signed in has nothing to do here.
   if (await currentUser()) redirect("/account");
@@ -66,7 +66,10 @@ export default async function SignUpPage({
       </div>
 
       <div className="mt-10 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <SignUpForm initialError={authErrorMessage(error)} />
+        <SignUpForm
+          initialError={authErrorMessage(error)}
+          initialRole={as === "agent" ? "carrier" : "supplier"}
+        />
 
         <aside className="space-y-5 lg:sticky lg:top-24">
           <div className="rounded-xl border border-sand-deep bg-sand/50 p-6">
