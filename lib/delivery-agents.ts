@@ -36,6 +36,7 @@ import type {
   AgentRegistration,
   Depot,
   AgentDocument,
+  AgentStanding,
 } from "@/lib/delivery-agents-shared";
 
 export * from "@/lib/delivery-agents-shared";
@@ -218,6 +219,46 @@ export async function myDepots(carrierId: string): Promise<Depot[]> {
     .order("created_at", { ascending: true });
 
   return (data as unknown as Depot[]) ?? [];
+}
+
+/**
+ * Where this agent stands: listed or not, and how long the cover has left.
+ *
+ * Its own function rather than a read of the carriers row, because
+ * "listable" is derived from three columns and a date and nobody should be
+ * recomputing that in two places.
+ */
+export async function myStanding(): Promise<AgentStanding | null> {
+  if (!isConfigured()) return null;
+  const supabase = await sessionClient();
+
+  const { data } = await supabase.rpc("my_agent_standing");
+  const rows = (data as unknown as AgentStanding[]) ?? [];
+  return rows[0] ?? null;
+}
+
+export interface AgentChange {
+  id: string;
+  field: string;
+  old_value: string | null;
+  new_value: string | null;
+  changed_at: string;
+  seen_at: string | null;
+}
+
+/** What this agent has changed since approval, and whether we have looked. */
+export async function myChanges(carrierId: string): Promise<AgentChange[]> {
+  if (!isConfigured()) return [];
+  const supabase = await sessionClient();
+
+  const { data } = await supabase
+    .from("carrier_changes")
+    .select("id, field, old_value, new_value, changed_at, seen_at")
+    .eq("carrier_id", carrierId)
+    .order("changed_at", { ascending: false })
+    .limit(20);
+
+  return (data as unknown as AgentChange[]) ?? [];
 }
 
 export async function myDocuments(carrierId: string): Promise<AgentDocument[]> {

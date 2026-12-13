@@ -10,6 +10,8 @@ import {
   myRegistration,
   myDepots,
   myDocuments,
+  myStanding,
+  insuranceWarning,
   isEditable,
   outstanding,
   logoUrl,
@@ -110,11 +112,17 @@ export default async function RegistrationPage({
   const registration = await myRegistration();
   if (!registration) redirect("/carrier/login");
 
-  const [depots, documents, ref] = await Promise.all([
+  const [depots, documents, ref, standing] = await Promise.all([
     myDepots(agent.carrierId),
     myDocuments(agent.carrierId),
     reference(),
+    myStanding().catch(() => null),
   ]);
+
+  // The thing that quietly takes an agent off the directory. Said here, in
+  // front of them, rather than left to be worked out from the work drying
+  // up.
+  const warning = insuranceWarning(standing?.days_left ?? null);
 
   const editable = isEditable(registration.verification);
   const state = VERIFICATION[registration.verification] ?? VERIFICATION.draft;
@@ -143,6 +151,19 @@ export default async function RegistrationPage({
       title="Your registration"
       intro="What we need before you can be given work, and where it stands with us."
     >
+      {warning && (
+        <p
+          className={
+            "mt-6 rounded-xl border-l-4 px-6 py-4 text-[13px] leading-relaxed text-ink " +
+            (warning.tone === "bad"
+              ? "border-[#C2453F] bg-[#C2453F]/6"
+              : "border-gold bg-gold/8")
+          }
+        >
+          <b>Insurance.</b> {warning.text}
+        </p>
+      )}
+
       <div className={`mt-6 rounded-xl border-l-4 px-6 py-4 ${tone}`}>
         <div className="flex flex-wrap items-center gap-3">
           <span className="text-[13.5px] font-extrabold text-forest">

@@ -289,12 +289,12 @@ export const VERIFICATION: Record<
   submitted: {
     label: "With us",
     tone: "wait",
-    note: "We are checking your documents. You cannot be assigned work until that is done.",
+    note: "We are checking your documents, so this is locked while somebody reads it. If something needs changing, tell us and we will send it back rather than have it move while it is being looked at.",
   },
   verified: {
     label: "Verified",
     tone: "ok",
-    note: "You are listed publicly and can be assigned jobs.",
+    note: "You are listed publicly and can be assigned jobs. Keep this page up to date: changes to your depots, modes and summary go live straight away, and a change to your insurance or a licence is checked by us again.",
   },
   rejected: {
     label: "Not accepted",
@@ -308,13 +308,84 @@ export const VERIFICATION: Record<
   },
 };
 
-/** Whether a registration is in a state its owner can still edit. */
+/**
+ * Whether a registration is in a state its owner can still edit.
+ *
+ * Verified is included, and that is the fix for a real bug: approval used
+ * to freeze everything, so the one state where an agent is actually working
+ * for us was the one state where they could not renew a certificate, add a
+ * depot or correct a phone number. The first they knew their cover had
+ * lapsed was the work drying up.
+ *
+ * Only "submitted" locks the form, and only because it is sitting in front
+ * of somebody: a registration changing while it is being read is how a
+ * reviewer approves something other than what they looked at.
+ *
+ * Changes to insurance and licences after approval are written to
+ * carrier_changes for an administrator to see. Those are the fields
+ * verification actually turned on, so they are not changed quietly.
+ */
 export function isEditable(verification: string): boolean {
-  return (
-    verification === "draft" ||
-    verification === "rejected" ||
-    verification === "suspended"
-  );
+  return verification !== "submitted";
+}
+
+/** Fields whose change after approval an administrator is told about. */
+export const WATCHED_FIELDS = [
+  "insurer",
+  "insurance_policy_number",
+  "liability_limit_minor",
+  "goods_in_transit_minor",
+  "insurance_currency",
+  "insurance_expires_on",
+  "freight_council_number",
+  "customs_licence_number",
+  "air_freight_number",
+  "legal_name",
+  "registration_number",
+];
+
+export interface AgentStanding {
+  carrier_id: string;
+  verification: string;
+  listed: boolean;
+  insurance_expires_on: string | null;
+  days_left: number | null;
+  unseen_changes: number;
+}
+
+/**
+ * How loudly to warn about insurance running out.
+ *
+ * Thirty days is roughly when a broker wants to hear from you, and the
+ * wording gets blunter as it closes because the consequence is not obvious:
+ * nothing breaks, the agent simply stops being offered work.
+ */
+export function insuranceWarning(
+  daysLeft: number | null
+): { tone: "ok" | "warn" | "bad"; text: string } | null {
+  if (daysLeft === null) return null;
+
+  if (daysLeft < 0)
+    return {
+      tone: "bad",
+      text: "Your insurance has expired. You are off the public directory and will not be assigned work until a current certificate is on file.",
+    };
+  if (daysLeft === 0)
+    return {
+      tone: "bad",
+      text: "Your insurance expires today. Upload the renewal now or you come off the directory tonight.",
+    };
+  if (daysLeft <= 14)
+    return {
+      tone: "bad",
+      text: `Your insurance expires in ${daysLeft} day${daysLeft === 1 ? "" : "s"}. On that day you come off the directory and out of the job picker until a new certificate is on file.`,
+    };
+  if (daysLeft <= 30)
+    return {
+      tone: "warn",
+      text: `Your insurance expires in ${daysLeft} days. Worth starting the renewal now: the day it lapses you stop being offered work.`,
+    };
+  return null;
 }
 
 /**
