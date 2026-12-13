@@ -1,4 +1,12 @@
-import webpush from "web-push";
+// Named imports, not a default.
+//
+// web-push 4 is ESM and exports no default. `import webpush from "web-push"`
+// type checks, because esModuleInterop is on, and then webpush is undefined
+// at run time: every call throws inside the catch below and is logged as one
+// device failing. Push would have looked built and sent nothing. The build
+// only warns about this, so it is worth being explicit about why it is
+// written this way.
+import { setVapidDetails, sendNotification } from "web-push";
 import { serviceClient } from "@/lib/supabase";
 import { siteUrl } from "@/lib/email";
 
@@ -31,7 +39,7 @@ export function isPushConfigured(): boolean {
 
   configured = Boolean(PUBLIC_KEY && PRIVATE_KEY);
   if (configured) {
-    webpush.setVapidDetails(SUBJECT, PUBLIC_KEY as string, PRIVATE_KEY as string);
+    setVapidDetails(SUBJECT, PUBLIC_KEY as string, PRIVATE_KEY as string);
   } else {
     console.info(
       "[push] VAPID keys are not set, so push alerts are recorded but not sent."
@@ -128,7 +136,7 @@ export async function pushToUser(
   await Promise.all(
     subscriptions.map(async (sub) => {
       try {
-        await webpush.sendNotification(
+        await sendNotification(
           {
             endpoint: sub.endpoint,
             keys: { p256dh: sub.p256dh, auth: sub.auth },
