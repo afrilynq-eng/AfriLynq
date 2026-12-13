@@ -1,3 +1,4 @@
+import { faqsFor } from "@/lib/faq";
 import type { Metadata } from "next";
 import AudienceLanding, { type Audience } from "@/components/AudienceLanding";
 
@@ -39,13 +40,7 @@ const AUDIENCE: Audience = {
     { title: "No hidden margin", body: "We are not a trader. The contract of sale is between you and the supplier, and you can see the price they quoted." },
     { title: "Someone to call", body: "A named person at AfriLynq stays with the order. Not a ticket queue." },
   ],
-  faqs: [
-    { q: "What does it cost to register?", a: "Nothing. Registering and receiving quotations is free." },
-    { q: "How small an order can you handle?", a: "It varies by product. Dried spice starts around two tonnes, grain usually needs a full container. Each product page states its typical minimum." },
-    { q: "Do you handle shipping?", a: "We work with established freight partners and can arrange it, or you can use your own. The incoterm is agreed as part of the quotation." },
-    { q: "Who am I actually buying from?", a: "The supplier. AfriLynq introduces you and holds the specification, but the contract of sale is between you and them, and we tell you exactly who they are." },
-    { q: "How many suppliers will I hear from?", a: "We are early, and building the directory one verified company at a time. For some products that means two suppliers rather than twenty. We will tell you which, rather than stall." },
-  ],
+  faqs: faqsFor("retailers"),
 };
 
 export default function ForRetailersPage() {

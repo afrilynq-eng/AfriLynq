@@ -1,5 +1,6 @@
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
+import SupportWidget from "@/components/SupportWidget";
 import CookieConsent from "@/components/CookieConsent";
 import Analytics from "@/components/Analytics";
 
@@ -34,6 +35,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       <SiteHeader />
       <main id="main">{children}</main>
       <SiteFooter />
+      <SupportWidget />
       <CookieConsent />
       <Analytics />
     </>

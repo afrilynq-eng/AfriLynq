@@ -1,3 +1,4 @@
+import { faqsFor } from "@/lib/faq";
 import type { Metadata } from "next";
 import AudienceLanding, { type Audience } from "@/components/AudienceLanding";
 
@@ -73,28 +74,7 @@ const AUDIENCE: Audience = {
       body: "A named person at AfriLynq, not a ticket queue and not a WhatsApp group that goes quiet.",
     },
   ],
-  faqs: [
-    {
-      q: "Is there really no minimum?",
-      a: "There is no minimum set by AfriLynq. Each supplier decides what they are willing to sell, and some only trade by the container. We take your request to the ones who do not.",
-    },
-    {
-      q: "What does it cost to register?",
-      a: "Nothing. Registering and asking for a price is free.",
-    },
-    {
-      q: "Can I buy for my restaurant or shop?",
-      a: "Yes. Restaurants, takeaways, corner shops, market stalls and caterers all fit here. If you are buying to resell at volume, the retailer route may suit you better.",
-    },
-    {
-      q: "Where does the produce come from?",
-      a: "Twenty seven African origins so far, and the list grows as suppliers are verified. Every product states which countries it can be sourced from.",
-    },
-    {
-      q: "How long does it take?",
-      a: "It depends on the product and the season. We tell you the honest answer when we come back to you, including when the answer is that it is out of season.",
-    },
-  ],
+  faqs: faqsFor("shoppers"),
 };
 
 export default function ForShoppersPage() {

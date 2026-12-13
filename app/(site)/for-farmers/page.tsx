@@ -1,3 +1,4 @@
+import { faqsFor } from "@/lib/faq";
 import type { Metadata } from "next";
 import AudienceLanding, { type Audience } from "@/components/AudienceLanding";
 
@@ -39,13 +40,7 @@ const AUDIENCE: Audience = {
     { title: "We tell you what the buyer needs", body: "Establishment numbers, aflatoxin limits, residue testing, labelling. If something would stop your goods at the border, you hear it before you ship." },
     { title: "Free to list", body: "No charge to register and no charge to be listed." },
   ],
-  faqs: [
-    { q: "What does it cost?", a: "Registering and being listed is free." },
-    { q: "What do I need for verification?", a: "Company registration documents from your country, evidence of a previous export shipment or the licences to make one, copies of any certificates you claim, and one named contact reachable by phone." },
-    { q: "I have never exported before. Can I still list?", a: "Yes. Tell us on the form. We will be honest with you about what a first shipment involves before you commit to anything." },
-    { q: "How long does verification take?", a: "It depends on how quickly you can send the documents. We will tell you what is outstanding rather than leave you waiting." },
-    { q: "Do you take a commission?", a: "AfriLynq does not take a cut of your sale price. Any charge is agreed with you in advance and stated plainly." },
-  ],
+  faqs: faqsFor("farmers"),
 };
 
 export default function ForFarmersPage() {

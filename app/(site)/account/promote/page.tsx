@@ -9,6 +9,7 @@ import {
   PLACEMENTS,
   type Promotion,
 } from "@/lib/promotions";
+import { feeVat, TREATMENT } from "@/lib/vat";
 import { requestPromotion, cancelPromotion } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -107,6 +108,23 @@ export default async function PromotePage({
   const message = notice ? NOTICES[notice] : undefined;
 
   const today = new Date().toISOString().slice(0, 10);
+
+  /**
+   * What each plan costs this supplier once VAT is on it.
+   *
+   * Worked out against their own company's country, because that is what
+   * decides the treatment: a UK supplier pays 20 percent on the fee, one
+   * outside the UK pays none because the place of supply is where they
+   * belong. Showing the net figure alone and invoicing a different number
+   * later is how a £49 slot turns into a complaint.
+   */
+  const country = companies[0]?.country_code ?? "GB";
+  const vatRows = await Promise.all(
+    plans.map((plan) => feeVat(plan.price_minor, country, true))
+  );
+  const vatOn = Object.fromEntries(
+    plans.map((plan, i) => [plan.id, vatRows[i]])
+  );
 
   function Card({ p }: { p: Promotion }) {
     const state = promotionState(p);
@@ -214,8 +232,31 @@ export default async function PromotePage({
                 >
                   <h3 className="text-base leading-snug">{plan.name}</h3>
                   <p className="mt-2 text-2xl text-ink">
-                    {formatMinor(plan.price_minor, plan.currency)}
+                    {formatMinor(
+                      vatOn[plan.id]?.gross_minor ?? plan.price_minor,
+                      plan.currency
+                    )}
                   </p>
+                  {/*
+                    What the invoice will actually say, under the figure
+                    rather than discovered later. A supplier outside the UK
+                    sees why there is no VAT rather than a bare zero, which
+                    reads like an error.
+                  */}
+                  {vatOn[plan.id] ? (
+                    <p className="mt-1 text-[0.78rem] leading-relaxed text-stone">
+                      {vatOn[plan.id]!.vat_minor > 0 ? (
+                        <>
+                          {formatMinor(plan.price_minor, plan.currency)} plus{" "}
+                          {formatMinor(vatOn[plan.id]!.vat_minor, plan.currency)}{" "}
+                          VAT at {Number(vatOn[plan.id]!.percent)}%
+                        </>
+                      ) : (
+                        TREATMENT[vatOn[plan.id]!.treatment]?.label ??
+                        "No VAT charged"
+                      )}
+                    </p>
+                  ) : null}
                   <p className="mt-1 text-sm text-stone">
                     {plan.days} day{plan.days === 1 ? "" : "s"}
                     {" . "}
