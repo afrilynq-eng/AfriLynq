@@ -51,6 +51,7 @@ const NAV = [
       // and what are their lanes". Putting both behind one page meant the
       // queue was buried under agents nobody needed to look at.
       { href: "/admin/delivery-agents", label: "Agent approvals", icon: "shield" },
+      { href: "/admin/cancellations", label: "Cancellations", icon: "undo" },
       { href: "/admin/promotions", label: "Promotions", icon: "megaphone" },
       { href: "/admin/carriers", label: "Agent registry", icon: "route" },
     ],
@@ -226,7 +227,7 @@ export default async function AdminShell({
   // The two queues an administrator is actually on the hook for. A badge
   // means "this is waiting on you", so nothing else gets one.
   const svc = serviceClient();
-  const [{ count: waiting }, verifiedRes, activeRes, payoutsRes, { count: refundsOpen }, { count: disputesOpen }, { count: shipmentProblems }, { count: agentsWaiting }] =
+  const [{ count: waiting }, verifiedRes, activeRes, payoutsRes, { count: refundsOpen }, { count: disputesOpen }, { count: shipmentProblems }, { count: agentsWaiting }, { count: cancelsWaiting }] =
     await Promise.all([
       svc
         .from("companies")
@@ -249,6 +250,11 @@ export default async function AdminShell({
         .from("carriers")
         .select("id", { count: "exact", head: true })
         .eq("verification", "submitted"),
+      // Cancellation requests nobody has settled.
+      svc
+        .from("order_cancellations")
+        .select("id", { count: "exact", head: true })
+        .eq("status", "open"),
     ]);
 
   // A listing goes public only once its company is verified, so an active
@@ -295,6 +301,7 @@ export default async function AdminShell({
     "/admin/disputes": disputesOpen ?? 0,
     "/admin/shipments": shipmentProblems ?? 0,
     "/admin/delivery-agents": agentsWaiting ?? 0,
+    "/admin/cancellations": cancelsWaiting ?? 0,
   };
 
   const today = new Date().toLocaleDateString("en-GB", {

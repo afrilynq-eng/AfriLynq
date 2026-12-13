@@ -38,6 +38,7 @@ const SUPPORT = [
   { href: "/privacy", label: "Privacy Notice" },
   { href: "/cookies", label: "Cookies" },
   { href: "/terms", label: "Terms of Use" },
+  { href: "/refunds", label: "Cancellations and Refunds" },
 ];
 
 /**

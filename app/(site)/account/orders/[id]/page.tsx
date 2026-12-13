@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect, notFound } from "next/navigation";
 import { currentUser, userCompanies, sessionClient } from "@/lib/supabase-server";
+import CancelOrder from "@/components/account/CancelOrder";
 import { formatMinor, ORDER_STATUS } from "@/lib/money";
 import { SERVICE_CHARGE_NAME } from "@/lib/fees";
 import { startCheckout, advanceOrder, confirmDelivery, raiseDispute } from "../actions";
@@ -102,10 +103,15 @@ export default async function OrderPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ payment?: string; delivery?: string }>;
+  searchParams: Promise<{
+    payment?: string;
+    delivery?: string;
+    cancel?: string;
+    refused?: string;
+  }>;
 }) {
   const { id } = await params;
-  const { payment, delivery } = await searchParams;
+  const { payment, delivery, cancel, refused } = await searchParams;
 
   const user = await currentUser();
   if (!user) redirect("/sign-in");
@@ -751,6 +757,18 @@ export default async function OrderPage({
           </dl>
         </div>
       )}
+
+      {/* What this side may do about stopping the order. The panel asks the
+          database what the policy allows at this stage rather than deciding
+          here, so it says the same thing as /refunds and as the admin
+          screen. */}
+      <CancelOrder
+        orderId={order.id}
+        status={order.status}
+        side={selling ? "supplier" : "buyer"}
+        notice={cancel}
+        refused={refused}
+      />
     </div>
   );
 }
