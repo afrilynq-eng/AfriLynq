@@ -47,21 +47,35 @@ export default async function MessagesPage({
   const mine = new Set(companies.map((c) => c.id));
   const supabase = await sessionClient();
 
-  const { data } = await supabase
+  const { data, error: threadsError } = await supabase
     .from("message_threads")
     .select(
       "id, subject, enquiry_id, buyer_company_id, buyer_profile_id, " +
-        "supplier_company_id, last_message_at, is_closed, created_at"
+        "supplier_company_id, carrier_id, last_message_at, is_closed, created_at"
     )
     .order("last_message_at", { ascending: false, nullsFirst: false })
     .limit(200);
+
+  /*
+    Logged rather than swallowed.
+
+    This page selected buyer_profile_id for weeks before the column existed,
+    which made the query fail, left data null, and rendered "No conversations
+    yet" to everybody with a conversation. Nothing was written anywhere, so
+    there was nothing to notice. An inbox that is empty because the query
+    broke must not look like an inbox that is empty.
+  */
+  if (threadsError) {
+    console.error("[messages] could not load threads:", threadsError.message);
+  }
 
   const threads = (data ?? []) as unknown as {
     id: string;
     subject: string | null;
     buyer_company_id: string | null;
     buyer_profile_id: string | null;
-    supplier_company_id: string;
+    supplier_company_id: string | null;
+    carrier_id: string | null;
     last_message_at: string | null;
     is_closed: boolean;
     created_at: string;
@@ -75,19 +89,41 @@ export default async function MessagesPage({
    * a different table depending on which. otherKey holds whichever one
    * this viewer is not.
    */
-  const otherKey = (t: { buyer_company_id: string | null; buyer_profile_id: string | null; supplier_company_id: string }) =>
-    mine.has(t.supplier_company_id)
-      ? t.buyer_company_id ?? t.buyer_profile_id
+  const otherKey = (t: {
+    buyer_company_id: string | null;
+    buyer_profile_id: string | null;
+    supplier_company_id: string | null;
+    carrier_id: string | null;
+  }) => {
+    // A delivery agent thread has no supplier at all, and the other side is
+    // always the agent: the viewer here is the one who asked.
+    if (t.carrier_id) return t.carrier_id;
+    return t.supplier_company_id && mine.has(t.supplier_company_id)
+      ? (t.buyer_company_id ?? t.buyer_profile_id)
       : t.supplier_company_id;
+  };
 
   const companyIds = Array.from(
-    new Set(threads.filter((t) => otherKey(t) !== t.buyer_profile_id).map(otherKey))
+    new Set(
+      threads
+        .filter((t) => !t.carrier_id && otherKey(t) !== t.buyer_profile_id)
+        .map(otherKey)
+    )
+  ).filter((v): v is string => Boolean(v));
+
+  const carrierIds = Array.from(
+    new Set(threads.filter((t) => t.carrier_id).map((t) => t.carrier_id))
   ).filter((v): v is string => Boolean(v));
 
   const profileIds = Array.from(
     new Set(
       threads
-        .filter((t) => mine.has(t.supplier_company_id) && !t.buyer_company_id)
+          .filter(
+          (t) =>
+            t.supplier_company_id &&
+            mine.has(t.supplier_company_id) &&
+            !t.buyer_company_id
+        )
         .map((t) => t.buyer_profile_id)
     )
   ).filter((v): v is string => Boolean(v));
@@ -105,6 +141,21 @@ export default async function MessagesPage({
       trading_name: string | null;
     }[]) {
       names.set(c.id, c.trading_name || c.legal_name);
+    }
+  }
+
+  // Agents are not companies and live in their own table.
+  if (carrierIds.length > 0) {
+    const { data: agents } = await supabase
+      .from("carriers")
+      .select("id, name, legal_name")
+      .in("id", carrierIds);
+    for (const a of (agents ?? []) as {
+      id: string;
+      name: string | null;
+      legal_name: string | null;
+    }[]) {
+      names.set(a.id, a.name || a.legal_name || "A delivery agent");
     }
   }
 

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { currentCarrier, carrierJobs, type CarrierJob } from "@/lib/carrier";
 import { currentAgent } from "@/lib/delivery-agents";
-import CarrierShell, { Card, money } from "@/components/carrier/Shell";
+import CarrierShell, { Card, money, ghostButtonClass } from "@/components/carrier/Shell";
 import { SHIPMENT_STATUS } from "@/lib/shipments";
 
 export const dynamic = "force-dynamic";
@@ -70,6 +70,19 @@ export default async function CarrierJobsPage() {
       title="Your jobs"
       intro={`Only consignments assigned to ${account.carrierName}. Nothing else on the platform is visible from this account.`}
     >
+      {/*
+        The portal has no nav bar, so the inbox needs a way in from here or
+        it is a page that exists and nobody can reach.
+      */}
+      <div className="mt-6 flex flex-wrap gap-3">
+        <Link href="/carrier/messages" className={ghostButtonClass}>
+          Messages
+        </Link>
+        <Link href="/carrier/registration" className={ghostButtonClass}>
+          Your registration
+        </Link>
+      </div>
+
       {jobs.length === 0 ? (
         <Card title="Nothing assigned yet">
           <p className="px-6 py-8 text-sm leading-relaxed text-stone">

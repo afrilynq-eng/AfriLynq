@@ -13,6 +13,9 @@ import {
   type AgentRecord,
 } from "@/lib/delivery-agents";
 import { COUNTRIES } from "@/lib/countries";
+import AskAgent from "@/components/agents/AskAgent";
+import { currentUser } from "@/lib/supabase-server";
+import { currentAgent } from "@/lib/delivery-agents";
 
 export const dynamic = "force-dynamic";
 
@@ -67,9 +70,19 @@ export default async function AgentProfilePage({
   // they are not currently somebody we would put work through.
   if (!agent) notFound();
 
-  const [depots, records] = await Promise.all([
+  const [depots, records, viewer] = await Promise.all([
     depotsFor([agent.id]).catch(() => []),
     recordsFor([agent.id]).catch(() => ({}) as Record<string, AgentRecord>),
+    // Who is reading. Two separate questions: whether they are signed in at
+    // all, and whether they are this agent. currentAgent() answers only the
+    // second, and returns null for every signed-in buyer too.
+    Promise.all([
+      currentUser().catch(() => null),
+      currentAgent().catch(() => null),
+    ]).then(([user, asAgent]) => ({
+      signedIn: Boolean(user),
+      carrierId: asAgent?.carrierId ?? null,
+    })),
   ]);
   const record = records[agent.id];
 
@@ -284,20 +297,24 @@ export default async function AgentProfilePage({
               </div>
             )}
 
-            <div className="rounded-xl border border-gold/40 bg-gold/5 p-6">
-              <h2 className="text-lg">Booking them</h2>
-              <p className="mt-2 text-sm leading-relaxed text-ink-soft">
-                You do not book an agent directly. AfriLynq assigns the agent
-                for an order and the cost appears on your quotation before you
-                pay. If you want this one in particular, say so on the enquiry.
-              </p>
-              <Link
-                href="/marketplace"
-                className="btn-lift btn-primary mt-4 inline-block"
-              >
-                Browse the marketplace
-              </Link>
-            </div>
+            {/*
+              This used to be a paragraph telling people to mention the agent
+              on an enquiry instead, which was a workaround for messaging not
+              existing. It exists now.
+
+              taking is always true here: agentBySlug reads
+              delivery_agents_public, which only holds agents that are
+              approved and insured, so an agent who is not open for business
+              404s rather than reaching this page.
+            */}
+            <AskAgent
+              carrierId={agent.id}
+              slug={slug}
+              name={agent.name ?? "this agent"}
+              signedIn={viewer.signedIn}
+              isSelf={viewer.carrierId === agent.id}
+              taking
+            />
           </aside>
         </div>
       </section>
