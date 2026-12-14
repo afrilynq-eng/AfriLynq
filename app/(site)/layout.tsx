@@ -35,7 +35,8 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       <SiteHeader />
       <main id="main">{children}</main>
       <SiteFooter />
-      <SupportWidget />
+      {/* banner: this layout is the only one that mounts the cookie bar. */}
+      <SupportWidget banner />
       <CookieConsent />
       <Analytics />
     </>

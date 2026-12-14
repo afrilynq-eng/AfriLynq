@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { readConsent } from "@/lib/consent";
 import Link from "next/link";
 
 /**
@@ -68,7 +69,20 @@ function FarmerMark() {
   );
 }
 
-export default function SupportWidget() {
+export default function SupportWidget({
+  banner = false,
+}: {
+  /**
+   * Whether a cookie banner can appear on this layout. Only the public
+   * site mounts one, so the agent portal and the 404 page pass nothing and
+   * the launcher stays in the corner where it belongs.
+   *
+   * Passed in rather than sniffed from the DOM: the banner mounts in its
+   * own effect, so anything that looked for it would be racing a sibling
+   * component and would be right only sometimes.
+   */
+  banner?: boolean;
+}) {
   const [open, setOpen] = useState(false);
   const [turns, setTurns] = useState<Turn[]>([]);
   const [text, setText] = useState("");
@@ -76,6 +90,33 @@ export default function SupportWidget() {
 
   const endRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  /*
+    The cookie banner is fixed to the bottom of the window across its full
+    width at z-50, and this used to sit at z-40. So on any browser that had
+    not answered the banner yet, which is every first visit, the launcher
+    was behind it and invisible. Reported as "I cannot see the agent
+    anywhere", and that is exactly what it looked like.
+
+    Fixed by rising above the banner and standing clear of it, rather than
+    by picking a bigger number and letting the two overlap. The banner
+    already announces itself on afrilynq:consent and reserves 9rem of body
+    padding, so this listens to the same signal instead of inventing a
+    second one that could disagree with it.
+  */
+  const [awaitingConsent, setAwaitingConsent] = useState(false);
+
+  useEffect(() => {
+    setAwaitingConsent(readConsent() === null);
+    const onConsent = (e: Event) =>
+      setAwaitingConsent((e as CustomEvent).detail === null);
+    window.addEventListener("afrilynq:consent", onConsent);
+    return () => window.removeEventListener("afrilynq:consent", onConsent);
+  }, []);
+
+  // Clears the banner when it is up, sits in the corner when it is not.
+  const clearing = banner && awaitingConsent;
+  const lift = clearing ? "bottom-[10.5rem]" : "bottom-5";
 
   useEffect(() => {
     if (open) inputRef.current?.focus();
@@ -146,7 +187,7 @@ export default function SupportWidget() {
 
   if (!open) {
     return (
-      <div className="group fixed bottom-5 right-5 z-40 flex items-center gap-2.5">
+      <div className={`group fixed ${lift} right-5 z-[60] flex items-center gap-2.5 transition-[bottom] duration-200`}>
         {/*
           The label moved out of the button and into a tooltip when the
           launcher became an icon. It appears on hover and on keyboard
@@ -177,7 +218,9 @@ export default function SupportWidget() {
     <div
       role="dialog"
       aria-label="Ask a question"
-      className="fixed bottom-5 right-5 z-40 flex h-[32rem] max-h-[calc(100vh-2.5rem)] w-[calc(100vw-2.5rem)] max-w-sm flex-col overflow-hidden rounded-2xl border border-sand-deep bg-paper shadow-2xl"
+      className={`fixed ${lift} right-5 z-[60] flex h-[32rem] w-[calc(100vw-2.5rem)] max-w-sm flex-col overflow-hidden rounded-2xl border border-sand-deep bg-paper shadow-2xl ${
+        clearing ? "max-h-[calc(100vh-12rem)]" : "max-h-[calc(100vh-2.5rem)]"
+      }`}
     >
       <div className="flex items-start justify-between gap-3 border-b border-sand-deep bg-forest px-4 py-3">
         <div>
