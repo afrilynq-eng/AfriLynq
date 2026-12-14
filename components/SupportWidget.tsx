@@ -34,6 +34,40 @@ const OPENERS = [
   "Can I cancel an order?",
 ];
 
+
+/**
+ * The launcher mark: a farmer in a wide brimmed hat.
+ *
+ * Drawn flat and with very few shapes on purpose. It sits at 60px on a
+ * desktop and smaller on a phone, so anything finer than this turns to mud.
+ * Checked at 100, 64, 56, 48 and 40 before it went in; the brim is the
+ * shape doing the work at the small end, which is why it is the heaviest
+ * element.
+ */
+function FarmerMark() {
+  return (
+    <svg width="38" height="38" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <path
+        d="M32 9.5c-7.1 0-11.8 5.1-12.4 11.5l-.4 4.4h25.6l-.4-4.4C43.8 14.6 39.1 9.5 32 9.5Z"
+        fill="#f4f1e9"
+      />
+      <ellipse cx="32" cy="28.2" rx="26.5" ry="6" fill="#d08d1d" />
+      <path
+        d="M20.6 33.1v5.6a11.4 11.4 0 0 0 22.8 0v-5.6c-3.6.6-7.4.9-11.4.9s-7.8-.3-11.4-.9Z"
+        fill="#f4f1e9"
+      />
+      <circle cx="26.6" cy="40.2" r="2.3" fill="#0c422b" />
+      <circle cx="37.4" cy="40.2" r="2.3" fill="#0c422b" />
+      <path
+        d="M27.4 47c2.6 2.1 6.6 2.1 9.2 0"
+        stroke="#0c422b"
+        strokeWidth="2.6"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
 export default function SupportWidget() {
   const [open, setOpen] = useState(false);
   const [turns, setTurns] = useState<Turn[]>([]);
@@ -112,23 +146,30 @@ export default function SupportWidget() {
 
   if (!open) {
     return (
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        aria-label="Ask a question"
-        className="fixed bottom-5 right-5 z-40 flex items-center gap-2 rounded-full bg-forest px-4 py-3 text-sm text-white shadow-lg transition hover:bg-forest-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
-      >
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path
-            d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-        Ask a question
-      </button>
+      <div className="group fixed bottom-5 right-5 z-40 flex items-center gap-2.5">
+        {/*
+          The label moved out of the button and into a tooltip when the
+          launcher became an icon. It appears on hover and on keyboard
+          focus, because a bare circle tells a first-time visitor nothing
+          and a keyboard user would otherwise never see what it is.
+          aria-label carries it for screen readers regardless.
+        */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none select-none rounded-lg bg-ink px-2.5 py-1.5 text-xs text-white opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100"
+        >
+          Ask a question
+        </span>
+
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          aria-label="Ask a question"
+          className="flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-full bg-forest shadow-lg transition hover:bg-forest-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+        >
+          <FarmerMark />
+        </button>
+      </div>
     );
   }
 
