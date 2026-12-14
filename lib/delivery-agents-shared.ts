@@ -426,26 +426,51 @@ export function insuranceWarning(
  * hitting one error at a time. The database is still the authority; this is
  * courtesy, not a check.
  */
+/**
+ * What is still needed before a registration can be sent.
+ *
+ * Each gap carries the section it belongs to, so the list can link to the
+ * place that fixes it. Telling somebody "your insurance certificate" at the
+ * top of an eight section form and leaving them to find section 8 is how a
+ * form gets abandoned.
+ */
+export interface Gap {
+  text: string;
+  /** Section id on the registration page, for an anchor link. */
+  section: string;
+}
+
 export function outstanding(
   reg: AgentRegistration,
   depots: Depot[],
   documents: AgentDocument[]
-): string[] {
-  const missing: string[] = [];
+): Gap[] {
+  const missing: Gap[] = [];
 
   if (!reg.legal_name || !reg.country_code)
-    missing.push("Your registered company name and country");
+    missing.push({
+      text: "Your registered company name and country",
+      section: "company",
+    });
   if (!reg.insurer || reg.liability_limit_minor == null || !reg.insurance_expires_on)
-    missing.push("Insurer, liability limit and policy expiry date");
+    missing.push({
+      text: "Insurer, liability limit and policy expiry date",
+      section: "insurance",
+    });
   if (
     reg.insurance_expires_on &&
     reg.insurance_expires_on < new Date().toISOString().slice(0, 10)
   )
-    missing.push("A policy that has not already expired");
-  if ((reg.modes ?? []).length === 0) missing.push("At least one mode you run");
-  if (!depots.some((d) => d.active)) missing.push("At least one depot address");
+    missing.push({
+      text: "A policy that has not already expired",
+      section: "insurance",
+    });
+  if ((reg.modes ?? []).length === 0)
+    missing.push({ text: "At least one mode you run", section: "capability" });
+  if (!depots.some((d) => d.active))
+    missing.push({ text: "At least one depot address", section: "depots" });
   if (!documents.some((d) => d.kind === "insurance"))
-    missing.push("Your insurance certificate");
+    missing.push({ text: "Your insurance certificate", section: "documents" });
 
   return missing;
 }

@@ -1,4 +1,5 @@
 import ChangeLog from "@/components/carrier/ChangeLog";
+import SendBlock from "@/components/carrier/SendBlock";
 import Link from "next/link";
 import Image from "next/image";
 import { redirect } from "next/navigation";
@@ -221,37 +222,7 @@ export default async function RegistrationPage({
       )}
 
       {editable && (
-        <Card
-          title={missing.length === 0 ? "Ready to send" : "Still needed"}
-          count={missing.length === 0 ? undefined : String(missing.length)}
-        >
-          {missing.length === 0 ? (
-            <div className="px-6 py-5">
-              <p className="text-[13px] leading-relaxed text-ink-soft">
-                Everything we must have is here. Send it and a person will
-                check your documents. You will not be given work until that is
-                done.
-              </p>
-              <form action={submitRegistration} className="mt-4">
-                <button type="submit" className={buttonClass}>
-                  Send it to AfriLynq
-                </button>
-              </form>
-            </div>
-          ) : (
-            <div className="px-6 py-5">
-              <ul className="list-disc space-y-1.5 pl-5 text-[13px] text-ink-soft">
-                {missing.map((m) => (
-                  <li key={m}>{m}</li>
-                ))}
-              </ul>
-              <p className="mt-4 text-[12px] text-stone">
-                Everything else on this page is optional, but the more we can
-                see, the quicker the check goes.
-              </p>
-            </div>
-          )}
-        </Card>
+        <SendBlock missing={missing} action={submitRegistration} where="top" />
       )}
 
       {/* 1. Company ------------------------------------------------ */}
@@ -1011,6 +982,17 @@ export default async function RegistrationPage({
           </p>
         )}
       </Section>
+
+      {/*
+        The same block again, at the end of the form. Somebody who has just
+        worked down eight sections looks here for the button, not back at
+        the top, and finding nothing reads as a broken form.
+      */}
+      {editable && (
+        <div className="mt-8">
+          <SendBlock missing={missing} action={submitRegistration} where="bottom" />
+        </div>
+      )}
 
       {registration.verification === "verified" && (
         <p className="mt-8 text-[13px] text-stone">
