@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import SupportWidget from "@/components/SupportWidget";
 
 /**
  * The carrier portal.
@@ -15,5 +16,19 @@ export const metadata: Metadata = {
 };
 
 export default function CarrierLayout({ children }: { children: React.ReactNode }) {
-  return <>{children}</>;
+  return (
+    <>
+      {children}
+      {/*
+        Agents were the one group that could not reach the support agent
+        from where they actually work, which was an oversight rather than a
+        decision: three of the written answers are specifically theirs
+        ("why am I not getting any jobs", "my insurance expired", "what do
+        you charge a delivery agent"), and the retrieval already resolves a
+        carrier account to the agent audience so it picks their answer over
+        a supplier's. All of that existed and the box did not.
+      */}
+      <SupportWidget />
+    </>
+  );
 }
