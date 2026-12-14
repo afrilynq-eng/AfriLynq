@@ -37,6 +37,7 @@ import type {
   Depot,
   AgentDocument,
   AgentStanding,
+  AgentChange,
 } from "@/lib/delivery-agents-shared";
 
 export * from "@/lib/delivery-agents-shared";
@@ -235,15 +236,6 @@ export async function myStanding(): Promise<AgentStanding | null> {
   const { data } = await supabase.rpc("my_agent_standing");
   const rows = (data as unknown as AgentStanding[]) ?? [];
   return rows[0] ?? null;
-}
-
-export interface AgentChange {
-  id: string;
-  field: string;
-  old_value: string | null;
-  new_value: string | null;
-  changed_at: string;
-  seen_at: string | null;
 }
 
 /** What this agent has changed since approval, and whether we have looked. */

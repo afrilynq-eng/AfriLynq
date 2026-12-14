@@ -330,6 +330,37 @@ export function isEditable(verification: string): boolean {
 }
 
 /** Fields whose change after approval an administrator is told about. */
+/**
+ * How each watched field reads to a person.
+ *
+ * The log stores column names, because that is what the trigger has. An
+ * agent reading "liability_limit_minor changed" learns nothing, and an
+ * administrator reading it has to translate. Both read the same labels.
+ */
+export const FIELD_LABELS: Record<string, string> = {
+  insurer: "Insurer",
+  insurance_policy_number: "Policy number",
+  liability_limit_minor: "Liability limit",
+  goods_in_transit_minor: "Goods in transit cover",
+  insurance_currency: "Insurance currency",
+  insurance_expires_on: "Insurance expiry",
+  freight_council_number: "Freight council number",
+  customs_licence_number: "Customs licence",
+  air_freight_number: "Air freight licence",
+  legal_name: "Registered name",
+  registration_number: "Company number",
+};
+
+/** What an agent changed, and whether anybody here has looked at it. */
+export interface AgentChange {
+  id: string;
+  field: string;
+  old_value: string | null;
+  new_value: string | null;
+  changed_at: string;
+  seen_at: string | null;
+}
+
 export const WATCHED_FIELDS = [
   "insurer",
   "insurance_policy_number",

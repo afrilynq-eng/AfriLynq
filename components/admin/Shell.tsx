@@ -53,6 +53,7 @@ const NAV = [
       // queue was buried under agents nobody needed to look at.
       { href: "/admin/delivery-agents", label: "Agent approvals", icon: "shield" },
       { href: "/admin/cancellations", label: "Cancellations", icon: "undo" },
+      { href: "/admin/carrier-changes", label: "Agent changes", icon: "route" },
       { href: "/admin/message-flags", label: "Reported messages", icon: "flag" },
       { href: "/admin/support", label: "Support questions", icon: "mail" },
       { href: "/admin/promotions", label: "Promotions", icon: "megaphone" },
@@ -230,7 +231,7 @@ export default async function AdminShell({
   // The two queues an administrator is actually on the hook for. A badge
   // means "this is waiting on you", so nothing else gets one.
   const svc = serviceClient();
-  const [{ count: waiting }, verifiedRes, activeRes, payoutsRes, { count: refundsOpen }, { count: disputesOpen }, { count: shipmentProblems }, { count: agentsWaiting }, { count: cancelsWaiting }, { count: flagsWaiting }] =
+  const [{ count: waiting }, verifiedRes, activeRes, payoutsRes, { count: refundsOpen }, { count: disputesOpen }, { count: shipmentProblems }, { count: agentsWaiting }, { count: cancelsWaiting }, { count: flagsWaiting }, { count: changesWaiting }, { count: supportWaiting }] =
     await Promise.all([
       svc
         .from("companies")
@@ -263,6 +264,19 @@ export default async function AdminShell({
         .from("message_flags")
         .select("id", { count: "exact", head: true })
         .eq("status", "open"),
+      // Changes an approved agent has made that nobody has looked at. An
+      // approval is granted on facts that the agent can change afterwards,
+      // so this is how one stops going stale unnoticed.
+      svc
+        .from("carrier_changes")
+        .select("id", { count: "exact", head: true })
+        .is("seen_at", null),
+      // Questions the support agent could not answer. Each one is an
+      // answer that needs writing.
+      svc
+        .from("support_questions")
+        .select("id", { count: "exact", head: true })
+        .is("handled_at", null),
     ]);
 
   // A listing goes public only once its company is verified, so an active
@@ -311,6 +325,8 @@ export default async function AdminShell({
     "/admin/delivery-agents": agentsWaiting ?? 0,
     "/admin/cancellations": cancelsWaiting ?? 0,
     "/admin/message-flags": flagsWaiting ?? 0,
+    "/admin/carrier-changes": changesWaiting ?? 0,
+    "/admin/support": supportWaiting ?? 0,
   };
 
   const today = new Date().toLocaleDateString("en-GB", {

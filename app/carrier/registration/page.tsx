@@ -1,3 +1,4 @@
+import ChangeLog from "@/components/carrier/ChangeLog";
 import Link from "next/link";
 import Image from "next/image";
 import { redirect } from "next/navigation";
@@ -11,6 +12,7 @@ import {
   myDepots,
   myDocuments,
   myStanding,
+  myChanges,
   insuranceWarning,
   isEditable,
   outstanding,
@@ -112,11 +114,12 @@ export default async function RegistrationPage({
   const registration = await myRegistration();
   if (!registration) redirect("/carrier/login");
 
-  const [depots, documents, ref, standing] = await Promise.all([
+  const [depots, documents, ref, standing, changes] = await Promise.all([
     myDepots(agent.carrierId),
     myDocuments(agent.carrierId),
     reference(),
     myStanding().catch(() => null),
+    myChanges(agent.carrierId).catch(() => []),
   ]);
 
   // The thing that quietly takes an agent off the directory. Said here, in
@@ -187,6 +190,8 @@ export default async function RegistrationPage({
           </p>
         )}
       </div>
+
+      <ChangeLog changes={changes} />
 
       {saved === "submitted" && (
         <p className="mt-4 rounded-lg border-l-4 border-[#2FA36B] bg-[#2FA36B]/8 px-4 py-3 text-[13px] text-ink">
