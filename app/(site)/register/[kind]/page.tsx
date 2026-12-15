@@ -36,7 +36,7 @@ const PAGES: Record<
     why: [
       "Buyers see verified suppliers only, so your documents are what win you the enquiry.",
       "Set your own prices and decide which of them are public.",
-      "Enquiries come straight to you. No commission on what you agree.",
+      "Enquiries come straight to you. The 7 percent service charge comes out of the payout, never off the price you agree.",
       "Free to join and free to list.",
     ],
     back: { href: "/for-farmers", label: "For farmers" },

@@ -54,13 +54,6 @@ const ROLES: { id: Role; title: string; body: string; icon: string }[] = [
   },
   // A logistics company is not buying or selling anything on AfriLynq, so
   // none of the four above describe them. Without this they picked one at
-  // random and landed in a trader dashboard, which is what sent them away.
-  {
-    id: "carrier",
-    title: "Delivery agent",
-    body: "A logistics company carrying goods for our buyers.",
-    icon: "truck",
-  },
 ];
 
 function Icon({ name }: { name: string }) {
@@ -112,18 +105,35 @@ const hint = "mt-1.5 block text-xs text-stone";
 export default function SignUpForm({
   initialError = "",
   initialRole = "supplier",
+  lockedRole,
 }: {
   initialError?: string;
   /**
-   * Preselected when we already know who they are, which is the case for
-   * anyone arriving from the delivery agent pages. They can still change
+   * Preselected when we already know who they are. They can still change
    * it: this is a starting point, not a lock.
    */
   initialRole?: Role;
+  /**
+   * Fixes the role and hides the chooser entirely.
+   *
+   * Used by the delivery agent portal, which has its own sign-up page.
+   * An agent arriving there has already said what they are by the door
+   * they came through, and showing them four other options they must not
+   * pick is how somebody ends up a shopper by accident.
+   *
+   * The form itself is shared rather than copied, so the password rules,
+   * the validation and the verification hand-off cannot drift apart
+   * between the two entrances.
+   */
+  lockedRole?: Role;
 }) {
   const router = useRouter();
 
-  const [role, setRole] = useState<Role>(initialRole);
+  const [role, setRole] = useState<Role>(lockedRole ?? initialRole);
+
+  // Section 1 is the role chooser. With the role locked there is no
+  // section 1, so the rest count up from one instead of starting at two.
+  const n = (step: number) => (lockedRole ? step - 1 : step);
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [terms, setTerms] = useState(false);
@@ -188,16 +198,16 @@ export default function SignUpForm({
       return;
     }
 
-    // A delivery agent is sent on to their registration rather than to
+    // A delivery agent is sent on to their own registration rather than to
     // the trader dashboard, which has nothing on it for them.
-    const after = role === "carrier" ? "&next=/delivery-agents/join" : "";
+    const after = role === "carrier" ? "&next=/carrier/start" : "";
     router.push(`/verify?email=${encodeURIComponent(email)}${after}`);
   }
 
   return (
     <form onSubmit={submit} className="overflow-hidden rounded-xl bg-paper p-7 shadow-lg ring-1 ring-sand-deep sm:p-9">
-      {/* ---------- 1. Role ---------- */}
-      <fieldset>
+      {/* ---------- 1. Role, unless the door they came in already said ---------- */}
+      <fieldset hidden={Boolean(lockedRole)} className={lockedRole ? "hidden" : undefined}>
         <legend className="text-xl font-semibold text-forest">
           1. How will you use AfriLynq?
         </legend>
@@ -256,7 +266,7 @@ export default function SignUpForm({
 
       {/* ---------- 2. Person ---------- */}
       <fieldset className="mt-9">
-        <legend className="text-xl font-semibold text-forest">2. Your details</legend>
+        <legend className="text-xl font-semibold text-forest">{n(2)}. Your details</legend>
 
         <div className="mt-5 grid gap-5 sm:grid-cols-2">
           <label>
@@ -346,7 +356,7 @@ export default function SignUpForm({
       {/* ---------- 3. Business ---------- */}
       {role !== "shopper" && (
         <fieldset className="mt-9">
-          <legend className="text-xl font-semibold text-forest">3. Your business</legend>
+          <legend className="text-xl font-semibold text-forest">{n(3)}. Your business</legend>
 
           <div className="mt-5 grid gap-5 sm:grid-cols-2">
             <label>

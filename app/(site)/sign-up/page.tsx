@@ -33,7 +33,7 @@ const NEXT = [
 const WHY = [
   "Buyers see verified suppliers only, so your documents are what win you the enquiry.",
   "List produce, set your own prices and decide which of them are public.",
-  "Enquiries come straight to you. No commission on what you agree.",
+  "Enquiries come straight to you. The 7 percent service charge comes out of the payout, never off the price you agree.",
   "Free to join and free to list.",
 ];
 
@@ -42,10 +42,18 @@ export default async function SignUpPage({
 }: {
   searchParams: Promise<{ error?: string; as?: string }>;
 }) {
+  /*
+    Delivery agents have their own sign-up now, so this form no longer
+    offers that role. Anything still pointing here with as=agent, which
+    means old links, bookmarks and anything Collins has already shared,
+    lands in the right place rather than on a form with no tile for them.
+  */
+  const { error, as } = await searchParams;
+  if (as === "agent" || as === "carrier") redirect("/carrier/sign-up");
+
   // A failed social sign-in or an expired confirmation link lands back
   // here with a code. Without this the person is returned to a blank form
   // and left to guess what happened.
-  const { error, as } = await searchParams;
 
   // Somebody already signed in has nothing to do here.
   if (await currentUser()) redirect("/account");

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/supabase-server";
 import { currentAgent } from "@/lib/delivery-agents";
-import { COUNTRIES } from "@/lib/countries";
+import CompanyFields from "@/components/carrier/CompanyFields";
 import { startRegistration } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -157,21 +157,22 @@ export default async function JoinPage({
                 same account you will use to sign in to the agent portal and
                 price jobs.
               </p>
+              {/*
+                Agents have their own sign-up and sign-in now, so this page
+                hands off to them rather than sending people through the
+                trader form with an instruction about which tile to press.
+              */}
               <div className="mt-6 flex flex-wrap gap-3">
-                <Link href="/sign-up?as=agent" className="btn-lift btn-primary">
-                  Create an account
+                <Link href="/carrier/sign-up" className="btn-lift btn-primary">
+                  Register as a delivery agent
                 </Link>
-                <Link
-                  href="/sign-in?next=/delivery-agents/join"
-                  className="btn-lift btn-ghost"
-                >
+                <Link href="/carrier/login" className="btn-lift btn-ghost">
                   I already have one
                 </Link>
               </div>
               <p className="mt-4 text-sm text-stone">
-                Choose Delivery agent on the next screen. Once your email is
-                confirmed we bring you straight back here to register your
-                company.
+                Once your email is confirmed we take you straight to your
+                company details.
               </p>
             </>
           ) : (
@@ -183,93 +184,7 @@ export default async function JoinPage({
               </p>
 
               <form action={startRegistration} className="mt-7 space-y-5">
-                <label className="block">
-                  <span className="text-sm font-medium text-ink">
-                    Trading name
-                  </span>
-                  <input
-                    name="name"
-                    required
-                    maxLength={120}
-                    placeholder="What buyers would call you"
-                    className="mt-2 w-full rounded-lg border border-sand-deep bg-paper px-4 py-3 text-ink outline-none focus:border-gold focus:ring-2 focus:ring-gold/30"
-                  />
-                </label>
-
-                <label className="block">
-                  <span className="text-sm font-medium text-ink">
-                    Registered company name
-                  </span>
-                  <input
-                    name="legal_name"
-                    required
-                    maxLength={160}
-                    placeholder="Exactly as it appears on your incorporation certificate"
-                    className="mt-2 w-full rounded-lg border border-sand-deep bg-paper px-4 py-3 text-ink outline-none focus:border-gold focus:ring-2 focus:ring-gold/30"
-                  />
-                </label>
-
-                <div className="grid gap-5 sm:grid-cols-2">
-                  <label className="block">
-                    <span className="text-sm font-medium text-ink">
-                      Country of registration
-                    </span>
-                    <select
-                      name="country_code"
-                      required
-                      defaultValue=""
-                      className="mt-2 w-full rounded-lg border border-sand-deep bg-paper px-4 py-3 text-ink outline-none focus:border-gold"
-                    >
-                      <option value="" disabled>
-                        Choose a country
-                      </option>
-                      {COUNTRIES.map((c) => (
-                        <option key={c.code} value={c.code}>
-                          {c.name}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-
-                  <label className="block">
-                    <span className="text-sm font-medium text-ink">
-                      Registration number
-                    </span>
-                    <input
-                      name="registration_number"
-                      maxLength={60}
-                      placeholder="RC number, company number"
-                      className="mt-2 w-full rounded-lg border border-sand-deep bg-paper px-4 py-3 text-ink outline-none focus:border-gold focus:ring-2 focus:ring-gold/30"
-                    />
-                  </label>
-                </div>
-
-                <div className="grid gap-5 sm:grid-cols-2">
-                  <label className="block">
-                    <span className="text-sm font-medium text-ink">
-                      Who we speak to about a job
-                    </span>
-                    <input
-                      name="ops_contact_name"
-                      maxLength={120}
-                      placeholder="Name"
-                      className="mt-2 w-full rounded-lg border border-sand-deep bg-paper px-4 py-3 text-ink outline-none focus:border-gold focus:ring-2 focus:ring-gold/30"
-                    />
-                  </label>
-
-                  <label className="block">
-                    <span className="text-sm font-medium text-ink">
-                      Their phone number
-                    </span>
-                    <input
-                      name="ops_contact_phone"
-                      type="tel"
-                      maxLength={40}
-                      placeholder="With the country code"
-                      className="mt-2 w-full rounded-lg border border-sand-deep bg-paper px-4 py-3 text-ink outline-none focus:border-gold focus:ring-2 focus:ring-gold/30"
-                    />
-                  </label>
-                </div>
+                <CompanyFields />
 
                 <button type="submit" className="btn-lift btn-primary">
                   Start registration
