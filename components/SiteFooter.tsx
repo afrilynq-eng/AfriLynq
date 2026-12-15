@@ -176,6 +176,30 @@ export default function SiteFooter() {
         </div>
       </div>
 
+      {/*
+        Delivery agents get their own band rather than two more entries in
+        the Marketplace column. Those are browse links, these are a way in,
+        and a haulier looking for the portal should not have to read a list
+        of product categories to find it.
+
+        It sits above the legal line, so it is on every page of the public
+        site without touching the five column grid.
+      */}
+      <div className="relative border-t border-forest/70 bg-forest-deep/40">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-2 px-6 py-4 text-sm">
+          <span className="font-semibold text-gold">Delivery agents</span>
+          <Link href="/carrier/login" className="link-quiet text-sand-deep">
+            Sign in to the portal
+          </Link>
+          <Link href="/carrier/sign-up" className="link-quiet text-sand-deep">
+            Register your company
+          </Link>
+          <Link href="/delivery-agents" className="link-quiet text-stone">
+            Browse agents
+          </Link>
+        </div>
+      </div>
+
       <div className="relative border-t border-forest/70 bg-forest-deep/60">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-6 py-5 text-xs text-stone">
           <p>Copyright {new Date().getFullYear()} AfriLynq. All rights reserved.</p>
