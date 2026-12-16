@@ -50,8 +50,44 @@ export default function ResetForm() {
     const { error: err } = await supabase.auth.updateUser({ password });
 
     if (err) {
+      /*
+        The first version of this said "your link may have expired" for
+        every failure, which was wrong and misleading: the commonest
+        reason by far is reusing the password you already had, and by the
+        time this form renders the link has demonstrably worked. The real
+        reason went to the console, where nobody looks.
+
+        Supabase's own wording is short and accurate, so it is shown
+        rather than replaced. The cases below are only the ones worth
+        saying better.
+      */
       console.error("[reset] could not update:", err.message);
-      setError("That did not save. Your link may have expired, in which case ask for a new one.");
+
+      const raw = err.message || "";
+      const lower = raw.toLowerCase();
+
+      if (lower.includes("different from the old password")) {
+        setError(
+          "That is the password you already have. Choose a different one."
+        );
+      } else if (lower.includes("should be at least") || lower.includes("weak")) {
+        setError(raw);
+      } else if (
+        lower.includes("session") ||
+        lower.includes("jwt") ||
+        lower.includes("expired")
+      ) {
+        setError(
+          "Your sign-in has expired while this page was open. Ask for a new link and try again."
+        );
+      } else if (lower.includes("rate") || lower.includes("many")) {
+        setError("Too many attempts. Wait a minute and try again.");
+      } else {
+        // Shown rather than hidden. A person who can read the actual words
+        // can tell you what happened; a person shown a guess cannot.
+        setError(raw || "That did not save. Try again.");
+      }
+
       setBusy(false);
       return;
     }
