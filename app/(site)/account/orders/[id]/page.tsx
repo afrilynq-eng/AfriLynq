@@ -4,6 +4,8 @@ import { redirect, notFound } from "next/navigation";
 import { currentUser, userCompanies, sessionClient } from "@/lib/supabase-server";
 import CancelOrder from "@/components/account/CancelOrder";
 import { formatMinor, ORDER_STATUS } from "@/lib/money";
+import { deliveryChoice, agentsForOrder } from "@/lib/delivery-choice";
+import DeliveryChoice from "@/components/orders/DeliveryChoice";
 import { SERVICE_CHARGE_NAME } from "@/lib/fees";
 import { startCheckout, advanceOrder, confirmDelivery, raiseDispute } from "../actions";
 import { SERVICE_CHARGE_DISPUTE_PERCENT } from "@/lib/fees";
@@ -246,6 +248,18 @@ export default async function OrderPage({
     ? order.buyer_profile_id === user.id
     : Boolean(order.buyer_company_id && mine.has(order.buyer_company_id));
 
+  /*
+    Who is carrying this, and who can carry it. Loaded for both sides,
+    because either may name an outside company and both need to see which
+    of them did.
+  */
+  const [choice, matchedAgents] = await Promise.all([
+    deliveryChoice(order.id).catch(() => null),
+    order.status === "awaiting_payment"
+      ? agentsForOrder(order.id).catch(() => [])
+      : Promise.resolve([]),
+  ]);
+
   const state = ORDER_STATUS[order.status] ?? { label: order.status, tone: "bg-sand text-stone" };
   const net = order.total_minor - (order.commission_minor ?? 0);
   const notice = (payment ? NOTICE[payment] : null) ?? (delivery ? DELIVERY_NOTICE[delivery] : null);
@@ -363,9 +377,36 @@ export default async function OrderPage({
         </Link>
       </div>
 
+      {/*
+        Who is carrying it, before anyone pays. Both sides see this while
+        the order is awaiting payment: the supplier is often the one with
+        the haulier, and whoever names them carries the consequence.
+      */}
+      {order.status === "awaiting_payment" && (iAmBuyer || selling) && (
+        <DeliveryChoice
+          orderId={order.id}
+          agents={matchedAgents}
+          choice={choice}
+          side={iAmBuyer ? "buyer" : "supplier"}
+        />
+      )}
+
       {/* Payment. Only the buyer sees the button, and only while the order
-          is actually waiting for money. */}
-      {iAmBuyer && order.status === "awaiting_payment" && (
+          is actually waiting for money. Gated on the delivery question,
+          because the answer changes what the buyer is protected by and
+          asking afterwards is asking once it no longer matters. */}
+      {iAmBuyer && order.status === "awaiting_payment" && !choice && (
+        <div className="rounded-xl border border-sand-deep bg-sand p-7">
+          <h2 className="text-lg">Pay for this order</h2>
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-soft">
+            Choose how this is being delivered first. It decides who is
+            responsible if the goods do not arrive, so it has to be settled
+            before money moves.
+          </p>
+        </div>
+      )}
+
+      {iAmBuyer && order.status === "awaiting_payment" && choice && (
         <div className="rounded-xl border border-sand-deep bg-paper p-7 shadow-sm">
           <h2 className="text-lg">Pay for this order</h2>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-soft">
