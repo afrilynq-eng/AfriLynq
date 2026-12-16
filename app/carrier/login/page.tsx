@@ -82,7 +82,16 @@ export default async function CarrierLoginPage() {
           agent who bookmarked the portal was told to ask us for an account
           they can now make themselves in two minutes.
         */}
-        <p className="mt-6 text-center text-[12.5px] leading-relaxed text-stone">
+        <p className="mt-5 text-center text-[12.5px] text-stone">
+          <Link
+            href="/forgot-password"
+            className="text-forest underline underline-offset-2"
+          >
+            Forgot your password?
+          </Link>
+        </p>
+
+        <p className="mt-4 text-center text-[12.5px] leading-relaxed text-stone">
           New delivery agent?{" "}
           <Link
             href="/carrier/sign-up"

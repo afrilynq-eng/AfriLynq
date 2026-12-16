@@ -332,6 +332,21 @@ export default function AuthForm({
             {error}
           </p>
         )}
+        {/*
+          Shown only when signing in. There was no password recovery
+          anywhere on this platform until now, for any kind of account, so
+          the only route was asking AfriLynq by hand.
+        */}
+        {mode === "sign-in" && (
+          <p className="mt-4 text-right text-sm">
+            <a
+              href="/forgot-password"
+              className="text-forest underline underline-offset-2"
+            >
+              Forgot your password?
+            </a>
+          </p>
+        )}
 
         <button
           type="submit"
