@@ -181,3 +181,34 @@ export async function resolveDispute(
   revalidatePath("/admin");
   back(disputeId, "ok");
 }
+
+/**
+ * Saying what went wrong, which is what produces a suggestion.
+ *
+ * Deliberately a separate act from settling. Categorising is triage and
+ * can be corrected; settling moves money and cannot.
+ */
+export async function setCategory(
+  disputeId: string,
+  formData: FormData
+): Promise<void> {
+  const admin = await requireAdmin();
+  if (!admin) redirect("/admin/login");
+
+  const category = String(formData.get("category") ?? "").trim();
+  if (!category) redirect("/admin/disputes");
+
+  const supabase = await sessionClient();
+  const { error } = await supabase.rpc("set_dispute_category", {
+    p_dispute_id: disputeId,
+    p_category: category,
+  });
+
+  if (error) {
+    console.error("[disputes] category refused:", error.message);
+    redirect(`/admin/disputes?refused=${encodeURIComponent(error.message.slice(0, 140))}`);
+  }
+
+  revalidatePath("/admin/disputes");
+  redirect("/admin/disputes");
+}

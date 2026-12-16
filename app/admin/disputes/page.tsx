@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { requireAdmin } from "@/lib/supabase-server";
+import { requireAdmin, sessionClient } from "@/lib/supabase-server";
 import { serviceClient } from "@/lib/supabase";
 import AdminShell, { Panel } from "@/components/admin/Shell";
 import { MoneyCard, TableWrap, Th, Td, Empty } from "@/components/admin/Money";
@@ -8,6 +8,7 @@ import { formatMinor } from "@/lib/money";
 import { SERVICE_CHARGE_DISPUTE_PERCENT, SERVICE_CHARGE_PERCENT } from "@/lib/fees";
 import { sumByCurrency, formatTotals, minorUnitsMap, shortDate } from "@/lib/admin-money";
 import { resolveDispute } from "./actions";
+import SuggestionPanel, { type Suggestion } from "@/components/admin/Suggestion";
 
 export const dynamic = "force-dynamic";
 
@@ -166,6 +167,40 @@ export default async function AdminDisputesPage({
   );
 
   const open = disputes.filter((d) => d.status === "open");
+
+  /*
+    The categories, and a suggestion for each dispute still open. Fetched
+    per dispute rather than in one query because the rule reads the
+    delivery choice and the flags for that order, and there is never a
+    page full of open disputes to make that costly.
+  */
+
+  const { data: categoryRows } = await svc
+    .from("dispute_categories")
+    .select("code, label")
+    .eq("active", true)
+    .order("sort_order");
+
+  const categories = (categoryRows as { code: string; label: string }[] | null) ?? [];
+
+  /*
+    Through the signed in session, not the service key. The rule checks
+    app.is_platform_admin(), and a service-role call has no auth.uid() to
+    check, so it would be refused every time.
+  */
+  const session = await sessionClient();
+
+  const suggestions = new Map<string, Suggestion>();
+  await Promise.all(
+    open.map(async (d) => {
+      const { data } = await session.rpc("dispute_suggestion", {
+        p_dispute_id: d.id,
+      });
+      const row = (data as Suggestion[] | null)?.[0];
+      if (row) suggestions.set(d.id, row);
+    })
+  );
+
   const resolved = disputes.filter((d) => d.status === "resolved");
 
   const atStake = sumByCurrency(
@@ -261,6 +296,14 @@ export default async function AdminDisputesPage({
                     <p className="mt-3 rounded-lg bg-black/20 px-4 py-3 text-sm leading-relaxed text-white/75">
                       {d.reason}
                     </p>
+
+                    <SuggestionPanel
+                      disputeId={d.id}
+                      suggestion={suggestions.get(d.id) ?? null}
+                      categories={categories}
+                      currency={currency}
+                      scale={scale}
+                    />
 
                     <form action={resolveDispute.bind(null, d.id)} className="mt-4">
                       <div className="flex flex-wrap items-end gap-3">
